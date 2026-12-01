@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Mini-Hub — Commercial Financial Model &amp; FPO Subsidy Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --maroon-900:#3e0613;--maroon-800:#5c0a1c;--maroon-700:#7a0c1e;--maroon-400:#c4707e;--maroon-200:#e8c5cb;
+  --tint:#f9f0f2;--ink:#2a0a10;--muted:#6b4a51;--line:#e9d6da;--ok:#15693c;--warn:#a84b00;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15.5px/1.6 var(--font-body)}
+header{background:var(--maroon-900);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:20}
+.brand{font:700 1.1rem var(--font-display);text-decoration:none;color:#fff}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+nav a{color:rgba(255,255,255,.82);text-decoration:none;font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent}
+nav a:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+nav a.active{background:#fff;color:var(--maroon-800);font-weight:700}
+.wrap{max-width:1160px;margin:0 auto;padding:34px 18px 60px}
+.eyebrow{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon-700);margin:0 0 8px}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.15}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:10px}
+.lead{color:var(--muted);max-width:72ch;margin:0 0 26px}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.pbtn{padding:9px 16px;border-radius:999px;border:1px solid var(--maroon-700);background:#fff;color:var(--maroon-700);font:700 .86rem var(--font-body);cursor:pointer}
+.pbtn.on,.pbtn:hover{background:var(--maroon-700);color:#fff}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.panel{background:var(--tint);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel.white{background:#fff}
+.ctl{margin-bottom:15px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.ctl output{color:var(--maroon-700);font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--maroon-700)}
+select{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);font:600 .9rem var(--font-body);color:var(--ink);background:#fff}
+
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi small{display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.kpi b{font:800 1.45rem var(--font-display);color:var(--maroon-800);font-variant-numeric:tabular-nums}
+.kpi.good b{color:var(--ok)}
+.kpi.bad b{color:var(--maroon-700)}
+
+.banner{border-radius:14px;padding:16px 18px;background:var(--maroon-800);color:#fff;margin-bottom:18px}
+.banner.bad{background:#fff;color:var(--maroon-700);border:2px solid var(--maroon-700)}
+.banner small{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;opacity:.85;font-weight:700}
+.banner b{font:800 1.65rem var(--font-display)}
+
+.chart-box{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;margin-bottom:18px}
+.chart-box h3{font-size:1rem;margin-bottom:10px}
+svg{width:100%;height:auto;display:block}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--tint)}
+tr.tot td{font-weight:800;background:var(--tint)}
+
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Solar Mini-Hub</a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="3d-model.html">3D Model</a>
+    <a class="active" href="business-model.html">Business Model</a>
+    <a href="mvp-app.html">Hub Intake</a>
+    <a href="bidding-escrow.html">Bidding &amp; Escrow</a>
+    <a href="pitch-deck.html">Pitch Deck</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <p class="eyebrow">Commercialization &amp; Unit Economics</p>
+  <h1>Investor Financial Model &amp; FPO Subsidy Simulator</h1>
+  <p class="lead">Compare the original college presentation baseline against a commercial high-value horticulture model with cold-storage fees and Indian government CapEx subsidies (MIDH / PMFME / AIF).</p>
+
+  <div class="presets">
+    <button class="pbtn" data-preset="college">College Baseline (₹20/kg · 0% Subsidy)</button>
+    <button class="pbtn on" data-preset="commercial">Commercial V1 (Tomato/Chilli · 35% MIDH)</button>
+    <button class="pbtn" data-preset="fpo">FPO High-Value Cluster (50% Subsidy)</button>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2 style="font-size:1.2rem;margin-bottom:14px">Hub Operating &amp; CapEx Drivers</h2>
+
+      <div class="ctl"><label for="cropPreset">Target Crop Profile</label>
+        <select id="cropPreset">
+          <option value="20">Low-value staples (Potato/Onion · ₹20/kg)</option>
+          <option value="45" selected>Horticulture (Tomato/Capsicum · ₹45/kg)</option>
+          <option value="75">High-value (Green Chilli/Okra/Grapes · ₹75/kg)</option>
+          <option value="110">Premium (Berries/Alphonso Mango · ₹110/kg)</option>
+        </select>
+      </div>
+
+      <div class="ctl"><label>Average Commodity Price <output id="oPrice"></output></label><input id="iPrice" type="range" min="15" max="120" step="5" value="45"></div>
+      <div class="ctl"><label>Daily Throughput <output id="oTons"></output></label><input id="iTons" type="range" min="1" max="5" step="0.25" value="2.5"></div>
+      <div class="ctl"><label>Platform Auction Commission <output id="oComm"></output></label><input id="iComm" type="range" min="1.5" max="6" step="0.5" value="3.0"></div>
+      <div class="ctl"><label>Grading &amp; QR Fee / Crate (25 kg) <output id="oCrateFee"></output></label><input id="iCrateFee" type="range" min="5" max="20" step="1" value="10"></div>
+      <div class="ctl"><label>Extended Cold Storage (>24h) % of Volume <output id="oHoldPct"></output></label><input id="iHoldPct" type="range" min="0" max="60" step="5" value="25"></div>
+      <div class="ctl"><label>Cold Storage Fee (₹/kg/day beyond 24h) <output id="oHoldFee"></output></label><input id="iHoldFee" type="range" min="0.5" max="4" step="0.25" value="2.0"></div>
+      <div class="ctl"><label>Seasonal Utilization (Annual Avg) <output id="oUtil"></output></label><input id="iUtil" type="range" min="55" max="100" step="5" value="80"></div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+
+      <div class="ctl"><label>Gross Hub CapEx <output id="oCapex"></output></label><input id="iCapex" type="range" min="650000" max="1400000" step="25000" value="850000"></div>
+      <div class="ctl"><label for="iSubsidy">Govt / FPO Capital Subsidy</label>
+        <select id="iSubsidy">
+          <option value="0">0% — Self-funded / Equity only</option>
+          <option value="0.35" selected>35% — MIDH / PMFME General Category</option>
+          <option value="0.50">50% — FPO / Women / SC-ST / Hilly Cluster</option>
+        </select>
+      </div>
+      <div class="ctl"><label>Monthly OpEx (Staff + Sim + Maint) <output id="oOpex"></output></label><input id="iOpex" type="range" min="30000" max="55000" step="1000" value="38000"></div>
+    </div>
+
+    <div>
+      <div class="banner" id="verdictBox">
+        <small id="vTitle">Estimated Net CapEx Payback</small>
+        <b id="vMain">—</b>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><small>Effective Net CapEx</small><b id="kNetCapex">—</b></div>
+        <div class="kpi"><small>Avg Monthly Revenue</small><b id="kRev">—</b></div>
+        <div class="kpi good"><small>Avg Monthly EBITDA</small><b id="kEbitda">—</b></div>
+        <div class="kpi"><small>Annual Return on Net CapEx</small><b id="kRoi">—</b></div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Monthly Revenue Mix vs. OpEx (₹)</h3>
+        <svg id="mixSvg" viewBox="0 0 540 160" role="img" aria-label="Revenue breakdown vs operating cost"></svg>
+      </div>
+
+      <div class="panel white">
+        <h3 style="font-size:1.05rem;margin-bottom:10px">Multi-Hub Scaling Projection (Commercial V1)</h3>
+        <table>
+          <thead><tr><th>Scale</th><th>Active Hubs</th><th>Net CapEx Needed</th><th>Annual EBITDA</th><th>Farmers Served (~)</th></tr></thead>
+          <tbody id="scaleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+
+  var inputs=['iPrice','iTons','iComm','iCrateFee','iHoldPct','iHoldFee','iUtil','iCapex','iSubsidy','iOpex'];
+
+  $('cropPreset').addEventListener('change',function(){
+    $('iPrice').value=this.value;
+    update();
+  });
+
+  function applyPreset(name){
+    document.querySelectorAll('.pbtn').forEach(function(b){b.classList.toggle('on',b.dataset.preset===name)});
+    if(name==='college'){
+      $('cropPreset').value='20'; $('iPrice').value=20; $('iTons').value=2; $('iComm').value=2;
+      $('iCrateFee').value=5; $('iHoldPct').value=0; $('iHoldFee').value=1.5; $('iUtil').value=100;
+      $('iCapex').value=730000; $('iSubsidy').value='0'; $('iOpex').value=35000;
+    }else if(name==='commercial'){
+      $('cropPreset').value='45'; $('iPrice').value=45; $('iTons').value=2.5; $('iComm').value=3;
+      $('iCrateFee').value=10; $('iHoldPct').value=25; $('iHoldFee').value=2; $('iUtil').value=80;
+      $('iCapex').value=850000; $('iSubsidy').value='0.35'; $('iOpex').value=38000;
+    }else{
+      $('cropPreset').value='75'; $('iPrice').value=75; $('iTons').value=3; $('iComm').value=3.5;
+      $('iCrateFee').value=12; $('iHoldPct').value=35; $('iHoldFee').value=2.5; $('iUtil').value=85;
+      $('iCapex').value=900000; $('iSubsidy').value='0.50'; $('iOpex').value=42000;
+    }
+    update();
+  }
+  document.querySelectorAll('.pbtn').forEach(function(b){
+    b.addEventListener('click',function(){applyPreset(b.dataset.preset)});
+  });
+
+  function update(){
+    var price=+$('iPrice').value, tons=+$('iTons').value, comm=+$('iComm').value/100;
+    var crateFee=+$('iCrateFee').value, holdPct=+$('iHoldPct').value/100, holdFee=+$('iHoldFee').value;
+    var util=+$('iUtil').value/100, capex=+$('iCapex').value, sub=+$('iSubsidy').value, opex=+$('iOpex').value;
+
+    $('oPrice').textContent='₹'+price+'/kg';
+    $('oTons').textContent=tons.toFixed(2)+' MT/day';
+    $('oComm').textContent=(comm*100).toFixed(1)+'%';
+    $('oCrateFee').textContent='₹'+crateFee+'/crate';
+    $('oHoldPct').textContent=Math.round(holdPct*100)+'%';
+    $('oHoldFee').textContent='₹'+holdFee.toFixed(2)+'/kg/day';
+    $('oUtil').textContent=Math.round(util*100)+'%';
+    $('oCapex').textContent='₹'+(capex/100000).toFixed(2)+' L';
+    $('oOpex').textContent=inr(opex);
+
+    var kgMonth=tons*1000*28*util; // 28 active trading days/mo scaled by seasonal utilization
+    var revComm=kgMonth*price*comm;
+    var revGrading=(kgMonth/25)*crateFee; // 25kg per crate
+    var revCold=kgMonth*holdPct*2*holdFee; // avg 2 extra days held
+    var totalRev=revComm+revGrading+revCold;
+    var ebitda=totalRev-opex;
+    var netCapex=capex*(1-sub);
+    var roi=netCapex>0?(ebitda*12/netCapex)*100:0;
+
+    $('kNetCapex').textContent='₹'+(netCapex/100000).toFixed(2)+' L';
+    $('kRev').textContent=inr(totalRev);
+    $('kEbitda').textContent=(ebitda>=0?'':'-')+inr(Math.abs(ebitda));
+    $('kRoi').textContent=ebitda>0?Math.round(roi)+'% / yr':'Negative';
+
+    var vb=$('verdictBox');
+    if(ebitda<=0){
+      vb.classList.add('bad');
+      $('vTitle').textContent='Cash-Flow Negative at These Assumptions';
+      $('vMain').textContent='Shortfall of '+inr(Math.abs(ebitda))+' / month — CapEx never recovered';
+    }else{
+      vb.classList.remove('bad');
+      var months=netCapex/ebitda;
+      $('vTitle').textContent='Estimated Net CapEx Payback';
+      $('vMain').textContent=months.toFixed(1)+' months ('+inr(ebitda)+'/mo surplus)';
+    }
+
+    /* Bar chart */
+    var maxV=Math.max(totalRev,opex,1);
+    var bars=[
+      {lbl:'Auction Commission',val:revComm,col:'#7a0c1e'},
+      {lbl:'Grading & QR Fees',val:revGrading,col:'#b04558'},
+      {lbl:'Extended Cold Storage',val:revCold,col:'#dfa5ae'},
+      {lbl:'Monthly OpEx',val:opex,col:'#3e0613'}
+    ];
+    var svg='';
+    bars.forEach(function(b,i){
+      var y=12+i*36, w=Math.max(4,(b.val/maxV)*300);
+      svg+='<text x="0" y="'+(y+16)+'" font-size="12" font-weight="600" fill="#2a0a10">'+b.lbl+'</text>';
+      svg+='<rect x="160" y="'+y+'" width="'+w+'" height="22" rx="6" fill="'+b.col+'"/>';
+      svg+='<text x="'+(168+w)+'" y="'+(y+16)+'" font-size="12" font-weight="700" fill="#2a0a10">'+inr(b.val)+'</text>';
+    });
+    $('mixSvg').innerHTML=svg;
+
+    /* Scaling table */
+    var tiers=[
+      ['Year 1 Pilot',1,350],
+      ['Year 2 District Cluster',5,1750],
+      ['Year 3 State Network',20,7000],
+      ['Year 5 Regional Scale',75,26000]
+    ];
+    var rows='';
+    tiers.forEach(function(t){
+      var ann=Math.max(0,ebitda)*12*t[1];
+      rows+='<tr><td>'+t[0]+'</td><td>'+t[1]+'</td><td>₹'+((netCapex*t[1])/100000).toFixed(1)+' L</td><td>'+inr(ann)+'</td><td>'+t[2].toLocaleString('en-IN')+'+</td></tr>';
+    });
+    $('scaleBody').innerHTML=rows;
+  }
+
+  inputs.forEach(function(id){$(id).addEventListener('input',update)});
+  update();
+})();
+</script>
+</body>
+</html>

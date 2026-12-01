@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Mini-Hub — Investor &amp; FPO Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --maroon-900:#3e0613;--maroon-800:#5c0a1c;--maroon-700:#7a0c1e;--maroon-200:#e8c5cb;
+  --tint:#f9f0f2;--ink:#2a0a10;--muted:#6b4a51;--line:#e9d6da;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#ece2e5;color:var(--ink);font:16px/1.55 var(--font-body)}
+.topbar{background:var(--maroon-900);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar a{color:#fff;text-decoration:none;font:700 1rem var(--font-display)}
+.controls{display:flex;gap:8px;align-items:center}
+.cbtn{padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:600 .85rem var(--font-body);cursor:pointer;text-decoration:none}
+.cbtn.w{background:#fff;color:var(--maroon-800);border-color:#fff}
+
+.stage{max-width:1040px;margin:26px auto;padding:0 16px}
+.slide{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:44px 48px;min-height:560px;box-shadow:0 16px 40px rgba(62,6,19,.12);flex-direction:column;justify-content:space-between}
+.slide.on{display:flex}
+.slide.dark{background:linear-gradient(155deg,var(--maroon-800),var(--maroon-900));color:#fff;border-color:transparent}
+.eyebrow{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon-700);margin-bottom:10px}
+.dark .eyebrow{color:var(--maroon-200)}
+h1,h2{font-family:var(--font-display);margin:0 0 14px;line-height:1.12}
+h1{font-size:clamp(2rem,4vw,3rem)}
+h2{font-size:clamp(1.6rem,3vw,2.25rem)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.box{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:18px}
+.dark .box{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
+.box b{display:block;font:800 1.4rem var(--font-display);color:var(--maroon-700);margin-bottom:4px}
+.dark .box b{color:#fff}
+.foot{display:flex;justify-content:space-between;font-size:.82rem;opacity:.72;border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
+.dark .foot{border-color:rgba(255,255,255,.2)}
+
+@media print{
+  .topbar{display:none}
+  body{background:#fff}
+  .stage{margin:0;padding:0;max-width:none}
+  .slide{display:flex!important;page-break-after:always;box-shadow:none;margin-bottom:20px;min-height:92vh}
+}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.slide{padding:26px 22px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html">Solar Mini-Hub · Pitch Deck</a>
+  <div class="controls">
+    <button class="cbtn" id="prev" type="button">← Prev</button>
+    <span id="counter" style="font-size:.85rem">1 / 8</span>
+    <button class="cbtn" id="next" type="button">Next →</button>
+    <button class="cbtn w" onclick="window.print()" type="button">Print / Save PDF</button>
+    <a class="cbtn" href="3d-model.html">3D Model</a>
+  </div>
+</div>
+
+<div class="stage">
+  <section class="slide dark on">
+    <div>
+      <p class="eyebrow">Seed / Pilot Pitch Deck · 2026</p>
+      <h1>Solar Mini-Hub</h1>
+      <p style="font-size:1.2rem;max-width:52ch;opacity:.9">Solar cold storage, blind QR grading, and instant escrow payout for India's small horticulture clusters.</p>
+      <div class="grid3" style="margin-top:32px">
+        <div class="box"><b>₹92,000 Cr</b>Annual Indian post-harvest losses</div>
+        <div class="box"><b>3–5 Villages</b>Served per 3-MT off-grid hub</div>
+        <div class="box"><b>&lt; 20 Mo</b>Target payback with FPO subsidies</div>
+      </div>
+    </div>
+    <div class="foot"><span>Group 2 · Commercial Venture Roadmap</span><span>Slide 1 of 8</span></div>
+  </section>
+
+  <section class="slide">
+    <div>
+      <p class="eyebrow">The Problem &amp; Primary Field Evidence</p>
+      <h2>Farmers Lose 30–40% Value Before Sale</h2>
+      <p style="color:var(--muted)">Without farm-gate cold storage or transparent grading, smallholders sell distressed produce immediately to middlemen.</p>
+      <div class="grid2">
+        <div class="box"><b>90% Unserved (18/20 Surveyed)</b>Our exploratory farmer survey across 9 states showed 18 of 20 farmers have zero cold storage within 5 km.</div>
+        <div class="box"><b>Structural Grading Bias</b>Manual graders know the farmer's identity, enabling bribery, arbitrary "quality cuts", and 15–30 day payment delays.</div>
+      </div>
+    </div>
+    <div class="foot"><span>Problem Validation</span><span>Slide 2 of 8</span></div>
+  </section>
+
+  <section class="slide">
+    <div>
+      <p class="eyebrow">The 5-Layer Product</p>
+      <h2>One Integrated 9.6m × 6.8m Off-Grid Hub</h2>
+      <div class="grid3">
+        <div class="box"><b>1. QR Anonymization</b>Dry-air blower + reusable QR clips hide farmer identity from graders.</div>
+        <div class="box"><b>2. Dual-Lane Grading</b>80% Fast LED/NIR lane + 20% random deep-scan + 48h sealed sample vault.</div>
+        <div class="box"><b>3. Solar Cold Room</b>3-MT PUF chamber powered by rooftop PV + thermal/LiFePO4 backup.</div>
+      </div>
+      <div class="grid2">
+        <div class="box"><b>4. Instant Split Escrow</b>Regulated nodal escrow settles 100% farmer payout on bid acceptance.</div>
+        <div class="box"><b>5. Smart Cold Transit</b>PCM thermal blankets + Bluetooth IoT lock + 2% buyer transit insurance.</div>
+      </div>
+    </div>
+    <div class="foot"><span>Architecture (See interactive 3d-model.html)</span><span>Slide 3 of 8</span></div>
+  </section>
+
+  <section class="slide">
+    <div>
+      <p class="eyebrow">Defensible Moat</p>
+      <h2>Governance-by-Design: QR + 48-Hour Sample Vault</h2>
+      <div class="grid2">
+        <div class="box"><b>Why Earlier Grading Centers Failed</b>Operators knew who owned the crates. Removing PII at intake makes favoritism impossible.</div>
+        <div class="box"><b>Physical Proof Eliminates Disputes</b>A 500g sealed sample stays chilled for 48h—if a buyer disputes quality, the vault sample settles it objectively.</div>
+      </div>
+    </div>
+    <div class="foot"><span>Core Innovation</span><span>Slide 4 of 8</span></div>
+  </section>
+
+  <section class="slide">
+    <div>
+      <p class="eyebrow">V1 Commercial Unit Economics (1 Hub)</p>
+      <h2>High-Value Horticulture + MIDH/FPO Subsidy</h2>
+      <div class="grid2">
+        <div class="box"><b>Gross CapEx: ₹8.50 Lakh</b>Less 35% MIDH/PMFME subsidy = <strong>₹5.53 Lakh Net CapEx</strong> (or ₹4.25 L at 50% FPO tier).</div>
+        <div class="box"><b>Monthly Revenue: ~₹1.10 Lakh</b>At 2.5 MT/day tomato/chilli (₹45/kg avg), 3% auction fee + ₹10/crate grading + 25% extended storage @ ₹2/kg/day (80% seasonal utilization).</div>
+      </div>
+      <div class="box" style="margin-top:16px"><b>₹38,000/mo OpEx → ~₹72,000/mo EBITDA → ~7.7-Month Net CapEx Payback</b></div>
+    </div>
+    <div class="foot"><span>Unit Economics (Test live in business-model.html)</span><span>Slide 5 of 8</span></div>
+  </section>
+
+  <section class="slide">
+    <div>
+      <p class="eyebrow">Pragmatic Engineering Roadmap</p>
+      <h2>De-Risked V1 Hardware vs. V2 Scale</h2>
+      <div class="grid2">
+        <div class="box"><b>V1 Pilot (Days 1–90)</b>Controlled RGB lightbox + digital scale + handheld Brix meter; lease or deploy modular thermal-storage cold room; Razorpay Route / bank split escrow.</div>
+        <div class="box"><b>V2 Scale (Months 6–18)</b>Automated NIR spectroscopy + ultrasound array; edge-AI defect classifier trained on V1 crate dataset; standardized prefab hub kit.</div>
+      </div>
+    </div>
+    <div class="foot"><span>Hardware &amp; Software Phasing</span><span>Slide 6 of 8</span></div>
+  </section>
+
+  <section class="slide">
+    <div>
+      <p class="eyebrow">Go-To-Market Strategy</p>
+      <h2>Partner With FPOs, Sell Graded Lots to B2B Buyers</h2>
+      <div class="grid3">
+        <div class="box"><b>Supply Anchor</b>Co-locate with an existing 300–500 farmer FPO (zero land purchase cost).</div>
+        <div class="box"><b>Demand Anchor</b>Pre-sign 2–3 quick-commerce, HoReCa, or regional wholesale buyers needing consistent Grade A/B crates.</div>
+        <div class="box"><b>Cluster Expansion</b>Replicate across adjacent 5–7 km village clusters via AIF 3% interest-subvention debt.</div>
+      </div>
+    </div>
+    <div class="foot"><span>GTM &amp; Scaling</span><span>Slide 7 of 8</span></div>
+  </section>
+
+  <section class="slide dark">
+    <div>
+      <p class="eyebrow">90-Day Pilot &amp; Pre-Seed Ask</p>
+      <h2>₹12 Lakh Pilot Grant / Pre-Seed Round</h2>
+      <div class="grid3">
+        <div class="box"><b>₹6.0 Lakh</b>1st Pilot Hub CapEx (post-subsidy / thermal cold unit + V1 grading dock)</div>
+        <div class="box"><b>₹3.5 Lakh</b>Software MVP (Offline QR, Escrow API, IoT Lock Telemetry)</div>
+        <div class="box"><b>₹2.5 Lakh</b>6-Month Working Capital, FPO Onboarding &amp; Buyer Acquisition</div>
+      </div>
+      <p style="margin-top:24px;opacity:.9">Success Gate at Day 90: ≥1.5 MT/day throughput, &lt;5% spoilage, and ≥12% farmer net price uplift over local mandi.</p>
+    </div>
+    <div class="foot"><span>Group 2 · Solar Mini-Hub</span><span>Slide 8 of 8</span></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var slides=document.querySelectorAll('.slide'), idx=0;
+  function show(n){
+    idx=(n+slides.length)%slides.length;
+    slides.forEach(function(s,i){s.classList.toggle('on',i===idx)});
+    document.getElementById('counter').textContent=(idx+1)+' / '+slides.length;
+  }
+  document.getElementById('prev').addEventListener('click',function(){show(idx-1)});
+  document.getElementById('next').addEventListener('click',function(){show(idx+1)});
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' ')show(idx+1);
+    if(e.key==='ArrowLeft')show(idx-1);
+  });
+})();
+</script>
+</body>
+</html>

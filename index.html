@@ -1,0 +1,914 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Solar Mini-Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: maroon hero, then alternating white and pale-rose bands; one idea per band, each with a live demo of the mechanism it describes. */
+:root{
+  --maroon-900:#3e0613;
+  --maroon-800:#5c0a1c;
+  --maroon-700:#7a0c1e;
+  --maroon-600:#9a2236;
+  --maroon-400:#c4707e;
+  --maroon-200:#e8c5cb;
+  --tint:#f9f0f2;
+  --white:#ffffff;
+  --ink:#2a0a10;
+  --muted:#6b4a51;
+  --line:#e9d6da;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--maroon-900)}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.12;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--maroon-400);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.wrap{max-width:1160px;margin-left:auto;margin-right:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:80px;scroll-margin-top:calc(60px + env(safe-area-inset-top,0px))}
+.alt{background:var(--tint)}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon-700);margin:0 0 10px}
+h2{font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:700;margin-bottom:14px}
+.lead{max-width:68ch;color:var(--muted);font-size:1.05rem;margin:0 0 36px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.card h3{font-size:1.15rem;font-weight:700;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.97rem}
+.hover-lift{transition:transform .2s ease,box-shadow .2s ease}
+.hover-lift:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(92,10,28,.12)}
+.plate{width:46px;height:46px;border-radius:12px;background:var(--maroon-700);color:#fff;display:grid;place-items:center;margin-bottom:14px}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.callout{background:var(--maroon-800);color:#fff;border-radius:14px;padding:22px 24px;min-width:0}
+.callout h3{font-size:1.1rem;margin-bottom:6px}
+.callout p{color:rgba(255,255,255,.88);font-size:.97rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.btn-white{background:#fff;color:var(--maroon-700)}
+.btn-white:hover{background:var(--maroon-200)}
+.btn-ghost{border-color:rgba(255,255,255,.7);color:#fff;background:transparent}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+.btn-maroon{background:var(--maroon-700);color:#fff}
+.btn-maroon:hover{background:var(--maroon-800)}
+.btn-line{background:#fff;color:var(--maroon-700);border-color:var(--maroon-700)}
+.btn-line:hover{background:var(--tint)}
+.btn-sm{padding:9px 18px;font-size:.92rem}
+
+/* header */
+.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--maroon-900);color:#fff}
+.head-row{display:flex;align-items:center;justify-content:space-between;min-height:60px;flex-wrap:wrap;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.15rem var(--font-display);text-decoration:none}
+.nav{display:flex;align-items:center;gap:20px}
+.nav a{font-size:.92rem;text-decoration:none;color:rgba(255,255,255,.78);padding:6px 0;border-bottom:2px solid transparent}
+.nav a[data-spy]:hover{color:#fff}
+.nav a.active{color:#fff;border-bottom-color:var(--maroon-400)}
+.nav .btn{color:#fff;border-color:rgba(255,255,255,.7);padding:8px 16px;border-bottom:2px solid rgba(255,255,255,.7)}
+.nav .btn:hover{background:rgba(255,255,255,.14)}
+.menu-btn{display:none;width:44px;height:44px;place-items:center;background:none;border:0;color:#fff;cursor:pointer}
+#progress{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;background:var(--maroon-400);transform:scaleX(0);transform-origin:left;z-index:35}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--maroon-800),var(--maroon-900));color:#fff;padding-block:72px 64px}
+.hero .sun{position:absolute;right:-90px;top:-90px;width:420px;height:420px;opacity:.14;pointer-events:none}
+.hero .wrap{position:relative}
+.pill{display:inline-block;font-size:.76rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(2.1rem,5.2vw,3.7rem);font-weight:800;max-width:19ch;margin-bottom:20px}
+.hero .sub{font-size:1.15rem;max-width:56ch;color:rgba(255,255,255,.88);margin-bottom:30px}
+.hero .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:48px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:18px 20px;min-width:0}
+.stat b{display:block;font:800 clamp(1.6rem,3vw,2.2rem)/1.1 var(--font-display);margin-bottom:6px}
+.stat span{font-size:.9rem;color:rgba(255,255,255,.82)}
+
+/* problem */
+.problem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px}
+.scale{background:var(--maroon-700);color:#fff;border-radius:14px;padding:30px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.scale small{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon-200)}
+.scale strong{font:800 clamp(2.2rem,4.5vw,3.2rem)/1 var(--font-display)}
+.scale p{color:rgba(255,255,255,.9)}
+.problem .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* solution */
+.sol-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;margin-bottom:36px}
+.sol-top .lead{margin-bottom:0}
+.hubmap{width:100%;max-width:380px;justify-self:center;height:auto}
+.hm-ring{fill:var(--tint);stroke:var(--maroon-400);stroke-width:1.5;stroke-dasharray:5 5}
+.hm-ring2{fill:none;stroke:var(--maroon-200);stroke-width:1}
+.hm-link{stroke:var(--maroon-200);stroke-width:1.5}
+.hm-vil{fill:var(--maroon-400)}
+.hm-hub{fill:var(--maroon-700)}
+.hm-dot{fill:#fff}
+.hm-rad{stroke:var(--maroon-700);stroke-width:2}
+.hm-t{fill:var(--maroon-700);font:700 13px var(--font-body)}
+.hm-s{fill:var(--muted);font:600 11px var(--font-body)}
+
+/* architecture */
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.layer{display:grid;grid-template-columns:64px minmax(0,1fr);gap:20px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.layer .n{width:52px;height:52px;border-radius:50%;background:var(--maroon-700);color:#fff;display:grid;place-items:center;font:800 1.4rem var(--font-display)}
+.layer h3{font-size:1.2rem;margin-bottom:6px}
+.layer p{color:var(--muted)}
+.fixes{display:inline-block;margin-top:10px;font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--maroon-700);background:var(--tint);border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+
+/* innovation */
+.qr-layout{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;margin-bottom:24px}
+.qr-tabs{display:grid;gap:8px;align-content:start}
+.qtab{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);font-weight:600}
+.qtab i{font:800 .95rem var(--font-display);font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--maroon-700);flex:none}
+.qtab[aria-selected=true]{background:var(--maroon-700);color:#fff;border-color:var(--maroon-700)}
+.qtab[aria-selected=true] i{background:#fff;color:var(--maroon-700)}
+.qpanel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;min-width:0}
+.qpanel h3{font-size:1.4rem;margin-bottom:10px}
+.qpanel > p{color:var(--muted);margin-bottom:20px;max-width:62ch}
+.mock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.screen{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--tint);min-width:0}
+.screen h4{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--maroon-700);margin-bottom:10px;font-family:var(--font-body);font-weight:700}
+.screen ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.93rem}
+.screen li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--maroon-200);padding-bottom:6px}
+.screen li span:last-child{font-weight:700;color:var(--maroon-700);text-align:right}
+.screen li.no span:last-child{color:var(--muted);text-decoration:line-through}
+.tag{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.tag svg{width:92px;height:92px;flex:none}
+.tag b{display:block;font:800 1.4rem var(--font-display);color:var(--maroon-800)}
+.tag span{font-size:.85rem;color:var(--muted)}
+.net{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--tint);margin-bottom:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--maroon-700);flex:none}
+.net.off .dot{background:#fff;border:3px solid var(--maroon-700)}
+.net b{display:block}
+.net span{font-size:.9rem;color:var(--muted)}
+
+/* technology */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.lanes .card h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lanes .card h3 em{font:700 .8rem var(--font-body);font-style:normal;color:var(--maroon-700);background:var(--tint);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.kv{display:grid;gap:10px;margin-top:12px}
+.kv div{font-size:.93rem;color:var(--muted)}
+.kv b{color:var(--ink)}
+.sim{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:24px}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sim-head h3{font-size:1.2rem}
+.sim-head p{color:var(--muted);font-size:.93rem;margin-top:2px}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap}
+.laneviz{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:14px}
+.lane{border:1px solid var(--line);border-radius:12px;padding:14px;min-height:112px;background:var(--tint)}
+.lane h4{font:700 .78rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--maroon-700);display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lane h4 span{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.bchip{font:700 .78rem var(--font-body);background:var(--maroon-700);color:#fff;padding:3px 9px;border-radius:999px;animation:pop .25s ease}
+.lane.deep .bchip{background:#fff;color:var(--maroon-700);border:2px solid var(--maroon-700);padding:1px 8px}
+@keyframes pop{from{transform:scale(.6);opacity:.2}to{transform:none;opacity:1}}
+.note{font-size:.85rem;color:var(--muted);margin-top:12px}
+
+/* transit */
+.spike{margin-top:24px}
+.spike ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.spike li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--tint);transition:background .3s,color .3s,border-color .3s}
+.spike li b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 .8rem var(--font-body);background:#fff;color:var(--maroon-700);border:1px solid var(--maroon-200)}
+.spike li.on{background:var(--maroon-700);color:#fff;border-color:var(--maroon-700)}
+.spike li.on b{background:#fff;border-color:#fff}
+
+/* financials */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:28px}
+.tab{padding:12px 20px;border:0;background:none;color:var(--muted);font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--maroon-700);border-bottom-color:var(--maroon-700)}
+.fin-h{font-size:1.5rem;margin-bottom:6px}
+.fin-p{color:var(--muted);margin-bottom:24px;max-width:70ch}
+.cx{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:start}
+.donut{position:relative;width:100%;max-width:300px;margin:0 auto}
+.donut svg{display:block;width:100%;height:auto}
+.donut circle{transition:opacity .2s}
+.dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:0 22%}
+.dc b{font:800 1.3rem/1.15 var(--font-display);color:var(--maroon-800)}
+.dc span{font-size:.8rem;color:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:top}
+th{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--tint)}
+tr:last-child td{border-bottom:0}
+tr.total td{font-weight:800;background:var(--tint)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+tbody tr[data-i]{cursor:default}
+tbody tr.hl td{background:var(--tint)}
+.bars{display:grid;gap:20px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bar-top h4{font:700 1.05rem var(--font-display)}
+.bar-top b{font:800 1.1rem var(--font-display);color:var(--maroon-700)}
+.track{height:10px;background:var(--maroon-200);border-radius:999px;margin:8px 0;overflow:hidden}
+.fill{height:100%;background:var(--maroon-700);border-radius:999px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.bar p{font-size:.92rem;color:var(--muted)}
+.opx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.side{display:grid;gap:16px}
+.side .big{font:800 1.8rem var(--font-display);color:#fff;margin-bottom:8px}
+.assume{display:inline-flex;gap:8px;align-items:center;background:var(--maroon-700);color:#fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:.9rem;margin-bottom:20px}
+.calc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:28px}
+.calc h3{font-size:1.25rem;margin-bottom:4px}
+.calc .hint{font-size:.9rem;color:var(--muted);margin-bottom:18px}
+.ctl{margin-bottom:16px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:.93rem;margin-bottom:4px}
+.ctl output{color:var(--maroon-700);font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--maroon-700)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.res div{background:var(--tint);border-radius:10px;padding:12px 14px}
+.res small{display:block;font-size:.76rem;color:var(--muted);font-weight:600}
+.res b{font:800 1.2rem var(--font-display);font-variant-numeric:tabular-nums}
+.verdict{border-radius:12px;padding:16px 18px;background:var(--maroon-700);color:#fff;margin-bottom:14px}
+.verdict.short{background:#fff;color:var(--maroon-700);border:2px solid var(--maroon-700)}
+.verdict small{display:block;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.74rem;opacity:.9}
+.verdict b{font:800 1.7rem var(--font-display);font-variant-numeric:tabular-nums}
+.cmp{display:grid;gap:8px;margin-bottom:12px}
+.cmp div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;font-size:.85rem;font-weight:600}
+.cmp i{display:block;height:14px;border-radius:999px;background:var(--maroon-700);transition:width .25s}
+.cmp .o i{background:var(--maroon-200)}
+.small{font-size:.85rem;color:var(--muted)}
+
+/* survey */
+.sv{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:40px;align-items:center}
+.bigstat{font:800 clamp(2.6rem,6vw,4rem)/1 var(--font-display);color:var(--maroon-700);margin-bottom:8px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chip{display:inline-flex;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.9rem;font-weight:600}
+.chip.no{background:var(--maroon-700);border-color:var(--maroon-700);color:#fff}
+.chip.yes{border-color:var(--maroon-700);color:var(--maroon-700)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin-bottom:6px}
+
+/* CTA, team, footer */
+.cta{background:var(--maroon-800);color:#fff;text-align:center}
+.cta h2{font-size:clamp(1.8rem,4vw,2.9rem);max-width:20ch;margin:0 auto 18px}
+.cta p{max-width:60ch;margin:0 auto 28px;color:rgba(255,255,255,.88);font-size:1.08rem}
+.team .card{text-align:center;padding:26px 16px}
+.avatar{width:68px;height:68px;border-radius:50%;background:var(--maroon-700);color:#fff;display:grid;place-items:center;font:800 1.6rem var(--font-display);margin:0 auto 12px}
+.team h3{font-size:1.1rem}
+.sub2{color:var(--muted);margin-bottom:30px}
+footer{background:var(--maroon-900);color:rgba(255,255,255,.85);padding-block:44px 36px}
+.foot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px}
+.foot h4{font-size:1.25rem;color:#fff;margin-bottom:8px}
+.foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot a{text-decoration:none;font-size:.93rem}
+.foot a:hover{text-decoration:underline}
+.copy{border-top:1px solid rgba(255,255,255,.18);margin-top:28px;padding-top:18px;font-size:.85rem;color:rgba(255,255,255,.7)}
+#toTop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:0;background:var(--maroon-700);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(62,6,19,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:35}
+#toTop.show{opacity:1;pointer-events:auto}
+
+/* responsive */
+@media (max-width:1020px){
+  .menu-btn{display:grid}
+  .nav{display:none;width:100%;flex-direction:column;align-items:flex-start;gap:0;padding-bottom:12px}
+  .nav.open{display:flex}
+  .nav a{width:100%;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .nav .btn{margin-top:10px;width:auto}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lanes{grid-template-columns:1fr}
+  .problem,.sol-top,.qr-layout,.cx,.opx,.calc,.sv,.foot{grid-template-columns:1fr}
+  .qr-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  section{padding-block:56px}
+  .hero{padding-block:48px 48px}
+  .g2,.g4,.problem .grid,.mock,.laneviz,.g6{grid-template-columns:1fr}
+  .g6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layer{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px}
+  .layer .n{width:40px;height:40px;font-size:1.1rem}
+  .qr-tabs{grid-template-columns:1fr}
+  .tag{flex-direction:column;align-items:flex-start}
+  .res{grid-template-columns:1fr 1fr}
+  .qpanel,.calc,.sim{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v7h-7M17 17v4"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 4h12M6 9h12M9 4c5 0 7 2 7 5s-3 5-7 5l7 6"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 3v4h-8"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+</svg>
+
+<div id="progress" aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#top"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span>Solar Mini-Hub</span></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <nav id="nav" class="nav" aria-label="Sections">
+      <a data-spy href="#problem">Problem</a>
+      <a data-spy href="#solution">Solution</a>
+      <a data-spy href="#architecture">Architecture</a>
+      <a data-spy href="#innovation">Innovation</a>
+      <a data-spy href="#technology">Technology</a>
+      <a data-spy href="#financials">Financials</a>
+      <a data-spy href="#survey">Survey</a>
+      <a data-spy href="#team">Team</a>
+      <a href="business-model.html">Business Model</a>
+      <a href="mvp-app.html">Pilot App</a>
+      <a href="pitch-deck.html">Deck</a>
+      <a class="btn" href="3d-model.html">3D Model</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<div class="hero" id="top">
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width=".5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  <div class="wrap">
+    <span class="pill">College presentation · Concept stage</span>
+    <h1>Solar Mini-Hub System: Solving India's Agricultural Supply Chain Crisis</h1>
+    <p class="sub">A solar-powered hub, built for under ₹8 lakh, to cut spoilage, bribery and payment delays for small farmers.</p>
+    <div class="btns">
+      <a class="btn btn-white" href="3d-model.html">Launch 3D Hub Model</a>
+      <a class="btn btn-ghost" href="#solution">See the Solution</a>
+      <a class="btn btn-ghost" href="#financials">View the Numbers</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>₹92,000 Cr</b><span>Annual post-harvest losses in India</span></div>
+      <div class="stat"><b>30–40%</b><span>Harvest value lost to spoilage &amp; exploitation</span></div>
+      <div class="stat"><b>₹7.85 L</b><span>Max CapEx to deploy one full hub</span></div>
+      <div class="stat"><b>60 Days</b><span>Modelled operating break-even from launch</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2>Why Farmers Lose 30–40% of Harvest Value</h2>
+    <p class="lead">India's agricultural supply chain fails farmers at every stage, from field to market. The combined effect of spoilage, opacity and exploitation results in ₹92,000 crores in annual post-harvest losses, a structural crisis that has persisted for decades.</p>
+    <div class="problem">
+      <div class="scale">
+        <small>Scale of the crisis</small>
+        <strong>₹92,000 crores lost every year</strong>
+        <p>40% of produce never reaches the market. Small farmers bear the heaviest burden, with zero recourse or data to challenge unfair pricing.</p>
+      </div>
+      <div class="grid">
+        <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></div><h3>Post-Harvest Spoilage</h3><p>Lack of refrigeration and slow logistics cause produce to deteriorate within 3–5 days of harvest, before buyers can even evaluate it.</p></article>
+        <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></div><h3>Quality Opacity</h3><p>No standardized grading system means buyers underpay citing "poor quality" with no verifiable proof. Farmers have zero data to contest assessments.</p></article>
+        <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-rupee"/></svg></div><h3>Bribery &amp; Operator Bias</h3><p>Manual grading operators favor certain farmers, systematically underpaying others. Corruption is structural, not incidental.</p></article>
+        <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg></div><h3>Cold Chain Gap</h3><p>Affordable refrigeration is absent in 3–5 village clusters. 40% of produce spoils before reaching market, a preventable, engineering-solvable loss.</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution" class="alt">
+  <div class="wrap">
+    <div class="sol-top">
+      <div>
+        <p class="eyebrow">The solution</p>
+        <h2>A ₹8 Lakh Solar-Powered Hub</h2>
+        <p class="lead">One centralized hub serving 3–5 villages within a 5–7 km radius delivers integrated capabilities that together eliminate every root cause of farmer value loss. The architecture is deliberately low-cost, solar-powered, and operable without continuous internet connectivity.</p>
+      </div>
+      <svg class="hubmap" viewBox="0 0 340 280" role="img" aria-label="One hub at the centre serving 3 to 5 villages within a 5 to 7 kilometre radius">
+        <circle class="hm-ring" cx="170" cy="140" r="112"/>
+        <circle class="hm-ring2" cx="170" cy="140" r="62"/>
+        <g class="hm-link"><line x1="170" y1="140" x2="92" y2="86"/><line x1="170" y1="140" x2="256" y2="92"/><line x1="170" y1="140" x2="268" y2="196"/><line x1="170" y1="140" x2="108" y2="210"/><line x1="170" y1="140" x2="176" y2="48"/></g>
+        <circle class="hm-vil" cx="92" cy="86" r="8"/><circle class="hm-vil" cx="256" cy="92" r="8"/><circle class="hm-vil" cx="268" cy="196" r="8"/><circle class="hm-vil" cx="108" cy="210" r="8"/><circle class="hm-vil" cx="176" cy="48" r="8"/>
+        <line class="hm-rad" x1="170" y1="140" x2="282" y2="140"/>
+        <circle class="hm-hub" cx="170" cy="140" r="17"/><circle class="hm-dot" cx="170" cy="140" r="5"/>
+        <text class="hm-t" x="228" y="132" text-anchor="middle">5–7 km</text>
+        <text class="hm-s" x="170" y="174" text-anchor="middle">Hub</text>
+        <text class="hm-s" x="170" y="270" text-anchor="middle">3–5 villages around one hub</text>
+      </svg>
+    </div>
+    <div class="grid g4">
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></div><h3>Solar Cold Storage</h3><p>3-MT solar-powered cold room with battery backup. Produce stays market-ready; spoilage eliminated.</p></article>
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></div><h3>AI-Powered Grading</h3><p>Dual-lane system grades 80% of batches in 60 seconds; 20% deep-scanned for internal defects.</p></article>
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-rupee"/></svg></div><h3>Instant Escrow Payout</h3><p>100% farmer payment within minutes of buyer bid acceptance. No middlemen, no delays.</p></article>
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg></div><h3>Smart Cold Transit</h3><p>IoT-tracked thermal containers with auto-insurance protect produce quality end-to-end during delivery.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="wrap">
+    <p class="eyebrow">System architecture</p>
+    <h2>5 Operational Layers</h2>
+    <p class="lead">The Solar Mini-Hub is not a single product. It is a five-layer operational stack where each layer solves a distinct failure point in the existing supply chain. Produce moves through the layers in this order.</p>
+    <ol class="layers">
+      <li class="layer"><div class="n">1</div><div><h3>Intake &amp; Anonymization</h3><p>Dry-air blower clears field dirt. Reusable plastic QR clips replace farmer names with batch IDs (e.g., "Batch #402"), the core anti-bribery mechanism.</p><span class="fixes">Fixes: Bribery &amp; Operator Bias</span></div></li>
+      <li class="layer"><div class="n">2</div><div><h3>Dual-Lane Grading</h3><p>Fast lane (LED + NIR) handles 80% of batches in 60 sec. Deep-scan lane (ultrasound) handles 20% for internal defect detection. 48-hour sample vault retains physical proof for disputes.</p><span class="fixes">Fixes: Quality Opacity</span></div></li>
+      <li class="layer"><div class="n">3</div><div><h3>Solar Cold Storage</h3><p>3-MT chilled room holds graded produce. 24-hour buyer clearance rule prevents bottlenecks and ensures produce turnover before quality degrades.</p><span class="fixes">Fixes: Post-Harvest Spoilage, Cold Chain Gap</span></div></li>
+      <li class="layer"><div class="n">4</div><div><h3>Instant Escrow</h3><p>Online auction platform + blockchain-backed escrow locks buyer funds at bid. Farmer receives 100% payout instantly upon bid acceptance, with zero intermediary holding period.</p><span class="fixes">Fixes: Payment delays</span></div></li>
+      <li class="layer"><div class="n">5</div><div><h3>Cold Transit &amp; Insurance</h3><p>PCM thermal blankets + Bluetooth IoT locks track temperature and GPS every 60 seconds. 2% transit insurance auto-refunds buyer if temperatures spike; farmer payout remains fully protected.</p><span class="fixes">Fixes: Spoilage in transit</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- INNOVATION -->
+<section id="innovation" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Key innovation</p>
+    <h2>QR Anonymization: Engineering Out Corruption</h2>
+    <p class="lead">The most underappreciated innovation in the Solar Mini-Hub is not the cold room, it is the QR anonymization protocol. Bribery in agricultural grading is structural: when operators know whose produce they are grading, financial incentives to bias results are irresistible. The QR system removes that information from the equation entirely.</p>
+
+    <div class="qr-layout" id="qrBox">
+      <div class="qr-tabs" role="tablist" aria-label="QR protocol steps">
+        <button class="qtab" role="tab" id="qt0" aria-controls="qp0" aria-selected="true"><i>1</i>Intake</button>
+        <button class="qtab" role="tab" id="qt1" aria-controls="qp1" aria-selected="false"><i>2</i>Grading</button>
+        <button class="qtab" role="tab" id="qt2" aria-controls="qp2" aria-selected="false"><i>3</i>Payout</button>
+        <button class="qtab" role="tab" id="qt3" aria-controls="qp3" aria-selected="false"><i>4</i>Offline resilience</button>
+      </div>
+      <div>
+        <div class="qpanel" role="tabpanel" id="qp0" aria-labelledby="qt0">
+          <h3>Intake: Identity Stripped</h3>
+          <p>Farmer arrives with produce. A reusable plastic QR tag (e.g., "Batch #402") is clipped to crates. The farmer's name is never entered into the grading system. The operator sees only a batch number.</p>
+          <div class="mock">
+            <div class="tag"><svg class="qr" viewBox="-1 -1 23 23" role="img" aria-label="Sample QR tag"></svg><div><b>Batch #402</b><span>Reusable plastic QR clip on the crate</span></div></div>
+            <div class="screen"><h4>Operator screen</h4><ul><li><span>Batch</span><span>#402</span></li><li class="no"><span>Farmer name</span><span>hidden</span></li></ul></div>
+          </div>
+        </div>
+        <div class="qpanel" role="tabpanel" id="qp1" aria-labelledby="qt1" hidden>
+          <h3>Grading: Bias-Free Assessment</h3>
+          <p>All LED, NIR and ultrasound data links exclusively to the batch ID. Grading scores, moisture readings and defect flags are recorded without any personal identifier visible to hub staff.</p>
+          <div class="mock">
+            <div class="screen"><h4>Linked to Batch #402</h4><ul><li><span>Size, surface colour</span><span>recorded</span></li><li><span>Visible flaws</span><span>recorded</span></li><li><span>Moisture reading</span><span>recorded</span></li><li><span>Defect flags</span><span>recorded</span></li></ul></div>
+            <div class="screen"><h4>Visible to hub staff</h4><ul><li><span>Batch ID</span><span>yes</span></li><li class="no"><span>Farmer name</span><span>no</span></li><li class="no"><span>Village</span><span>no</span></li></ul></div>
+          </div>
+        </div>
+        <div class="qpanel" role="tabpanel" id="qp2" aria-labelledby="qt2" hidden>
+          <h3>Payout: Transparent Audit Trail</h3>
+          <p>Farmer scans their QR tag to view exact grading scores, all buyer bids received, and confirmed payout status in real time. Every data point is timestamped and immutable.</p>
+          <div class="mock">
+            <div class="tag"><svg class="qr" viewBox="-1 -1 23 23" role="img" aria-label="Sample QR tag"></svg><div><b>Scan to view</b><span>Farmer's own phone, own batch only</span></div></div>
+            <div class="screen"><h4>Farmer view</h4><ul><li><span>Grading scores</span><span>shown</span></li><li><span>All buyer bids</span><span>shown</span></li><li><span>Payout status</span><span>confirmed</span></li><li><span>Timestamps</span><span>immutable</span></li></ul></div>
+          </div>
+        </div>
+        <div class="qpanel" role="tabpanel" id="qp3" aria-labelledby="qt3" hidden>
+          <h3>Offline Resilience</h3>
+          <p>QR data syncs to the local edge server during cellular drops. No data loss during network outages, which is critical for rural deployments with intermittent connectivity.</p>
+          <div class="net" id="net"><span class="dot"></span><div><b id="netT">Online</b><span id="netS">Grading data is syncing to the cloud.</span></div></div>
+          <button class="btn btn-maroon btn-sm" id="netBtn" type="button">Simulate a network drop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="callout"><h3>Why This Matters</h3><p>Previous grading schemes failed not because the technology was wrong, but because the incentive structure was wrong. QR anonymization makes bias economically irrational: operators cannot favor farmers they cannot identify.</p></div>
+      <div class="callout"><h3>Immutable Audit Trail</h3><p>Every grade, bid and payout is timestamped and blockchain-recorded. Disputes are resolved with cryptographic evidence, not subjective recollection. This is governance-by-design, not governance-by-policy.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="technology">
+  <div class="wrap">
+    <p class="eyebrow">Technology deep dive</p>
+    <h2>Dual-Lane AI Grading: Speed + Accuracy</h2>
+    <p class="lead">The grading dock is the technical heart of the hub. It is designed around a fundamental insight: not all produce requires the same depth of inspection. Routing 80% of batches through the fast lane and 20% through deep-scan optimizes throughput without sacrificing accuracy. The 48-hour sample vault converts AI outputs into physical evidence.</p>
+    <div class="lanes">
+      <article class="card"><h3>Fast Lane <em>80% of batches</em></h3>
+        <div class="kv"><div><b>Technology:</b> LED lightbox + NIR (near-infrared) scanner</div><div><b>What it grades:</b> Size, surface color, visible flaws, moisture content, sugar levels</div><div><b>Speed:</b> Complete assessment in under 60 seconds per batch</div><div><b>Use case:</b> Standard quality produce where surface indicators are sufficient for accurate pricing</div></div></article>
+      <article class="card"><h3>Deep-Scan Lane <em>20% random</em></h3>
+        <div class="kv"><div><b>Technology:</b> Ultrasound probe array</div><div><b>What it detects:</b> Hollow centers, internal rot, subsurface bruising invisible to cameras</div><div><b>Routing logic:</b> Software auto-flags 1 in 5 batches randomly, which prevents gaming the system</div><div><b>Use case:</b> Premium lots, dispute-prone commodities, or batches flagged from buyer complaints</div></div></article>
+      <article class="card"><h3>Sample Vault <em>48 hours</em></h3>
+        <div class="kv"><div><b>Physical evidence:</b> 500 g sealed sample of every batch stored in the cold room for 48 hours</div><div><b>Dispute resolution:</b> If a buyer contests the AI grade, the physical sample is re-tested. AI record vs physical sample replaces subjective arbitration.</div><div><b>Accuracy impact:</b> Consistent, repeatable pricing builds long-term buyer trust and auction participation</div></div></article>
+    </div>
+
+    <div class="sim">
+      <div class="sim-head">
+        <div><h3>Watch the routing</h3><p>Each incoming batch is sent to the deep-scan lane at random with a 1-in-5 chance.</p></div>
+        <div class="sim-btns"><button class="btn btn-maroon btn-sm" id="send10" type="button">Send 10 batches</button><button class="btn btn-line btn-sm" id="laneReset" type="button">Reset</button></div>
+      </div>
+      <div class="laneviz">
+        <div class="lane"><h4>Fast lane <span><b id="cF">0</b> batches · <b id="pF">–</b></span></h4><div class="chips" id="laneF" aria-live="polite"></div></div>
+        <div class="lane deep"><h4>Deep scan <span><b id="cD">0</b> · <b id="pD">–</b></span></h4><div class="chips" id="laneD"></div></div>
+      </div>
+      <p class="note">Random routing means small samples drift from exactly 80/20. The split settles near it as more batches pass through.</p>
+    </div>
+
+    <div class="callout"><h3>A trust infrastructure</h3><p>AI grading is projected to reduce human grading error significantly. That consistency is a trust layer that enables premium pricing for farmers who previously had no way to prove quality.</p></div>
+  </div>
+</section>
+
+<!-- COLD CHAIN -->
+<section id="transit" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Cold chain &amp; transit</p>
+    <h2>Cold Chain &amp; Transit Protection: IoT + Insurance</h2>
+    <p class="lead">Graded produce that spoils in transit erases all upstream value creation. The fifth layer closes this gap with Phase-Change Material (PCM) thermal management, Bluetooth IoT monitoring, and automated insurance settlement, turning an informal handshake into a digitally enforced quality contract.</p>
+    <div class="grid g4">
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></div><h3>PCM Thermal Blankets</h3><p>Reusable Phase-Change Material blankets line the buyer's truck. Hub retains physical crates, preventing asset loss while maintaining cold chain integrity during the 5–7 km transit window.</p></article>
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></div><h3>IoT Smart Locks</h3><p>Bluetooth tags log temperature, GPS coordinates, and door-opening timestamps every 60 seconds. Tamper evidence is cryptographically sealed: no manual logging, no dispute over chain of custody.</p></article>
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></div><h3>Auto-Dispute Insurance</h3><p>2% buyer transit fee activates an automatic refund if temperature exceeds the safe threshold. Farmer payout remains 100% secure regardless of transit outcome.</p></article>
+      <article class="card hover-lift"><div class="plate"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></div><h3>Real-Time Alerts</h3><p>WhatsApp and SMS alerts notify both buyer and hub operator immediately if temperatures spike, enabling corrective action within minutes before loss becomes total.</p></article>
+    </div>
+
+    <div class="sim spike">
+      <div class="sim-head">
+        <div><h3>What happens when a truck gets too warm</h3><p>Run the sequence to see where the risk lands.</p></div>
+        <button class="btn btn-maroon btn-sm" id="spikeBtn" type="button">Simulate a temperature spike</button>
+      </div>
+      <ol id="spikeList" aria-live="polite">
+        <li><b>1</b><span>The Bluetooth lock logs the spike with temperature, GPS position and a timestamp.</span></li>
+        <li><b>2</b><span>WhatsApp and SMS alerts reach the buyer and the hub operator.</span></li>
+        <li><b>3</b><span>Corrective action starts within minutes: reroute, add ice, or trigger insurance.</span></li>
+        <li><b>4</b><span>If the safe threshold was exceeded, the 2% transit insurance refunds the buyer automatically.</span></li>
+        <li><b>5</b><span>The farmer's payout is untouched. The risk stays with the cold chain.</span></li>
+      </ol>
+    </div>
+    <div class="callout" style="margin-top:18px"><h3>System Design Philosophy</h3><p>Farmer payout must be unconditional. Insurance, IoT locks and PCM blankets all exist to absorb transit risk before it reaches the farmer's account.</p></div>
+  </div>
+</section>
+
+<!-- FINANCIALS -->
+<section id="financials">
+  <div class="wrap">
+    <p class="eyebrow">Financials</p>
+    <h2>The numbers behind one hub</h2>
+    <p class="lead">Build cost, monthly running cost and revenue, each from the project's own model. Switch tabs, hover the chart, and try your own volumes in the revenue calculator.</p>
+
+    <div class="tabs" role="tablist" id="finTabs" aria-label="Financial views">
+      <button class="tab" role="tab" id="ft0" aria-controls="fp0" aria-selected="true">CapEx</button>
+      <button class="tab" role="tab" id="ft1" aria-controls="fp1" aria-selected="false">OpEx</button>
+      <button class="tab" role="tab" id="ft2" aria-controls="fp2" aria-selected="false">Revenue</button>
+    </div>
+
+    <!-- CapEx -->
+    <div role="tabpanel" id="fp0" aria-labelledby="ft0">
+      <h3 class="fin-h">Capital Expenditure Breakdown: ₹6.75–₹7.85 Lakhs</h3>
+      <p class="fin-p">Total deployment capital stays well under the ₹8 Lakh ceiling, a deliberate design constraint to enable replication across rural India without large institutional funding. The largest cost bucket is cold storage, reflecting its primacy in solving spoilage.</p>
+      <div class="cx">
+        <div class="donut"><svg id="cxSvg" viewBox="0 0 200 200" role="img" aria-label="Donut chart of capital expenditure by component"></svg><div class="dc"><b id="cxBig">₹6.75–7.85 L</b><span id="cxSub">Total CapEx</span></div></div>
+        <div>
+          <div class="tbl"><table>
+            <thead><tr><th>Component</th><th>Range (₹)</th><th>% budget</th></tr></thead>
+            <tbody>
+              <tr data-i="0" tabindex="0"><td><span class="sw" style="background:#3e0613"></span>Solar Cold Room (3 MT + battery)</td><td>3,80,000 – 4,20,000</td><td>48–54%</td></tr>
+              <tr data-i="1" tabindex="0"><td><span class="sw" style="background:#7a0c1e"></span>Grading Dock (blower, camera, NIR, ultrasound)</td><td>1,80,000 – 2,20,000</td><td>23–28%</td></tr>
+              <tr data-i="2" tabindex="0"><td><span class="sw" style="background:#b04558"></span>Software Stack (auction, escrow API, edge server)</td><td>70,000 – 90,000</td><td>9–11%</td></tr>
+              <tr data-i="3" tabindex="0"><td><span class="sw" style="background:#dfa5ae"></span>Cold Transit &amp; IoT (PCM, BT locks, QR clips)</td><td>45,000 – 55,000</td><td>6–7%</td></tr>
+              <tr class="total"><td>Total CapEx</td><td>6,75,000 – 7,85,000</td><td>under ₹8 L ceiling</td></tr>
+            </tbody></table></div>
+          <div class="callout" style="margin-top:16px"><p>Solar power eliminates recurring electricity costs, the single largest long-term saving that makes this model viable in off-grid villages.</p></div>
+          <p class="small" style="margin-top:12px">Chart shares use the midpoint of each range (₹7.3 L total).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- OpEx -->
+    <div role="tabpanel" id="fp1" aria-labelledby="ft1" hidden>
+      <h3 class="fin-h">Operating Costs: ₹30,000–₹40,000 / Month</h3>
+      <p class="fin-p">Monthly operational expenditure is deliberately lean. Solar power eliminates the electricity bill that would otherwise dominate rural facility costs. Staffing is the primary variable cost, and even that is structured to create local employment, a social co-benefit of the model.</p>
+      <div class="opx">
+        <div class="bars">
+          <div class="bar"><div class="bar-top"><h4>Hub Staffing</h4><b>70%</b></div><div class="track"><div class="fill" data-w="70" style="width:70%"></div></div><p>Tech operator + helper: ₹22,000–₹28,000/month. Largest single cost; creates skilled rural employment.</p></div>
+          <div class="bar"><div class="bar-top"><h4>Consumables</h4><b>10%</b></div><div class="track"><div class="fill" data-w="10" style="width:10%"></div></div><p>QR clips, PCM gel refill, blower filters: ₹2,500–₹4,000/month.</p></div>
+          <div class="bar"><div class="bar-top"><h4>Software &amp; APIs</h4><b>7%</b></div><div class="track"><div class="fill" data-w="7" style="width:7%"></div></div><p>Cloud hosting, escrow gateway, SMS/WhatsApp alerts: ₹1,500–₹2,500/month.</p></div>
+          <div class="bar"><div class="bar-top"><h4>Connectivity &amp; IoT Data</h4><b>7%</b></div><div class="track"><div class="fill" data-w="7" style="width:7%"></div></div><p>SIM data plans for Bluetooth IoT, hub server sync: ₹1,500–₹2,500/month.</p></div>
+          <div class="bar"><div class="bar-top"><h4>Maintenance &amp; Repairs</h4><b>6%</b></div><div class="track"><div class="fill" data-w="6" style="width:6%"></div></div><p>Solar panels, electrical, transport: ₹2,500–₹3,000/month.</p></div>
+        </div>
+        <div class="side">
+          <div class="callout"><h3>Annual OpEx Summary</h3><div class="big">₹3.6–₹4.8 Lakhs per year</div><p>Minimal recurring costs enabled by solar infrastructure. No electricity bills. No middleman commissions. No fuel costs for refrigeration.</p></div>
+          <div class="card"><h3>Key Design Principle</h3><p>Every OpEx line was audited against rural viability. If a cost could be eliminated by hardware substitution or solar power, it was. The result is a hub that can sustain itself on thin agricultural margins.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue -->
+    <div role="tabpanel" id="fp2" aria-labelledby="ft2" hidden>
+      <h3 class="fin-h">Revenue Model: Operating Break-Even in 60 Days</h3>
+      <p class="fin-p">The hub earns from two transparent, low-friction streams that align hub incentives with farmer and buyer success. At modest throughput the hub covers its monthly operating costs within 60 days of launch, without external subsidy.</p>
+      <div class="assume"><svg class="ic" style="width:18px;height:18px" aria-hidden="true"><use href="#i-scan"/></svg>Assumption: 2 MT/day at ₹20/kg average commodity price</div>
+      <div class="grid g2" style="margin-bottom:18px">
+        <article class="card"><h3>2% Buyer Commission</h3><p>Charged on every successful auction trade. At 2 MT/day × ₹20/kg = ₹40,000 daily trade volume, this yields ₹24,000/month in commission revenue alone.</p></article>
+        <article class="card"><h3>Grading Fee</h3><p>₹5–₹10 per crate, charged at intake. Low enough to be accessible; generates ₹10,000–₹15,000/month at standard throughput.</p></article>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Revenue stream</th><th>Monthly (₹)</th></tr></thead>
+        <tbody>
+          <tr><td>Buyer Commission (2%)</td><td>24,000</td></tr>
+          <tr><td>Grading Fees (₹5–10/crate)</td><td>10,000 – 15,000</td></tr>
+          <tr class="total"><td>Combined Revenue</td><td>34,000 – 39,000</td></tr>
+          <tr><td>Monthly OpEx (max)</td><td>40,000</td></tr>
+          <tr class="total"><td>Operating break-even</td><td>60 days</td></tr>
+        </tbody></table></div>
+      <p class="fin-p" style="margin-top:16px">Post break-even, surplus reinvests into hub expansion or replication at adjacent village clusters, creating a self-funding network effect with zero dependence on government grants.</p>
+
+      <div class="calc">
+        <div>
+          <h3>Revenue calculator</h3>
+          <p class="hint">Move the sliders to test the model. Assumes 30 trading days a month.</p>
+          <div class="ctl"><label for="cTn">Produce traded per day <output id="oTn"></output></label><input id="cTn" type="range" min="1" max="5" step="0.5" value="2"></div>
+          <div class="ctl"><label for="cPr">Average price per kg <output id="oPr"></output></label><input id="cPr" type="range" min="10" max="40" step="1" value="20"></div>
+          <div class="ctl"><label for="cCr">Crates graded per day <output id="oCr"></output></label><input id="cCr" type="range" min="20" max="200" step="5" value="80"></div>
+          <div class="ctl"><label for="cFe">Grading fee per crate <output id="oFe"></output></label><input id="cFe" type="range" min="5" max="10" step="0.5" value="5"></div>
+          <div class="ctl"><label for="cOp">Monthly operating cost <output id="oOp"></output></label><input id="cOp" type="range" min="30000" max="40000" step="500" value="35000"></div>
+        </div>
+        <div aria-live="polite">
+          <div class="res">
+            <div><small>2% buyer commission</small><b id="rCom"></b></div>
+            <div><small>Grading fees</small><b id="rGf"></b></div>
+            <div><small>Total monthly revenue</small><b id="rRev"></b></div>
+            <div><small>Monthly operating cost</small><b id="rOp"></b></div>
+          </div>
+          <div class="verdict" id="verdict"><small id="vLab"></small><b id="vNet"></b></div>
+          <div class="cmp"><div><span>Revenue</span><i id="bRev"></i></div><div class="o"><span>OpEx</span><i id="bOp"></i></div></div>
+          <p class="small" id="payback"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SURVEY -->
+<section id="survey" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Survey results</p>
+    <h2>Farmer Survey: Access to Cold Storage</h2>
+    <p class="lead">Question asked: "Do you currently have access to a reliable cold-storage facility within a 5 km radius of your farm?" Sample size: 20 farmers, collected via digital surveys.</p>
+    <div class="sv">
+      <div class="donut"><svg id="svSvg" viewBox="0 0 200 200" role="img" aria-label="18 of 20 farmers have no cold storage access within 5 km"></svg><div class="dc"><b>18 of 20</b><span>no access</span></div></div>
+      <div>
+        <div class="bigstat">90%</div>
+        <p style="font-size:1.15rem;font-weight:600;margin-bottom:6px">have no reliable cold storage within 5 km of their farm.</p>
+        <p class="small" style="margin-bottom:16px">2 of 20 (10%) reported access.</p>
+        <div class="key"><span><span class="sw" style="background:#7a0c1e"></span>No access (18)</span><span><span class="sw" style="background:#e8c5cb"></span>Has access (2)</span></div>
+        <div class="chips2" aria-label="Respondents by state">
+          <span class="chip no">Punjab · 6</span><span class="chip no">Haryana · 4</span><span class="chip no">Bihar · 2</span><span class="chip no">Uttar Pradesh · 2</span><span class="chip no">Rajasthan · 2</span><span class="chip no">Himachal Pradesh · 1</span><span class="chip no">Uttarakhand · 1</span>
+          <span class="chip yes">Gujarat · 1</span><span class="chip yes">Tamil Nadu · 1</span>
+        </div>
+        <p class="small">Filled chips: no access. Outlined chips: has access. Small exploratory sample; indicative, not statistically conclusive.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="wrap">
+    <h2>The technology exists. The question is who builds it first.</h2>
+    <p>The Solar Mini-Hub is a solvable engineering problem with a sub-₹8 Lakh deployment cost and a modelled 60-day operating break-even, serving a market of 600 million farmers.</p>
+    <a class="btn btn-white" href="#top">Back to top</a>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="team">
+  <div class="wrap">
+    <p class="eyebrow">Team</p>
+    <h2>Group 2</h2>
+    <p class="sub2">College presentation · Concept stage</p>
+    <div class="grid g6">
+      <div class="card hover-lift"><div class="avatar" aria-hidden="true">V</div><h3>Vidhita</h3></div>
+      <div class="card hover-lift"><div class="avatar" aria-hidden="true">K</div><h3>Krishika</h3></div>
+      <div class="card hover-lift"><div class="avatar" aria-hidden="true">P</div><h3>Prakhar</h3></div>
+      <div class="card hover-lift"><div class="avatar" aria-hidden="true">V</div><h3>Vansh</h3></div>
+      <div class="card hover-lift"><div class="avatar" aria-hidden="true">A</div><h3>Aryan</h3></div>
+      <div class="card hover-lift"><div class="avatar" aria-hidden="true">H</div><h3>Hemant</h3></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><h4>Solar Mini-Hub</h4><p>Solar cold storage, anonymous grading and instant payment for small farmers.</p></div>
+      <ul>
+        <li><a href="#problem">Problem</a></li><li><a href="#solution">Solution</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#innovation">Innovation</a></li><li><a href="#technology">Technology</a></li><li><a href="#transit">Cold chain</a></li><li><a href="#financials">Financials</a></li><li><a href="#survey">Survey</a></li><li><a href="#team">Team</a></li>
+      </ul>
+    </div>
+    <p class="copy">© 2026 Group 2 · Concept-stage college project</p>
+  </div>
+</footer>
+
+<button id="toTop" type="button" aria-label="Back to top"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS='http://www.w3.org/2000/svg';
+  function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+
+  /* menu */
+  var nav=$('#nav'), mb=$('#menuBtn');
+  mb.addEventListener('click',function(){var o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false')});
+  $$('#nav a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');mb.setAttribute('aria-expanded','false')})});
+
+  /* scroll progress, back to top */
+  var prog=$('#progress'), toTopBtn=$('#toTop');
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?window.scrollY/h:0;
+    prog.style.transform='scaleX('+Math.min(1,Math.max(0,p))+')';
+    toTopBtn.classList.toggle('show',window.scrollY>700);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  toTopBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+
+  /* scrollspy */
+  var spy=$$('#nav a[data-spy]');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          spy.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)});
+        }
+      });
+    },{rootMargin:'-40% 0px -55% 0px'});
+    spy.forEach(function(a){var t=$(a.getAttribute('href'));if(t)io.observe(t)});
+  }
+
+  /* generic tabs */
+  function tabs(root,onShow){
+    var tb=$$('[role=tab]',root), pn=tb.map(function(t){return document.getElementById(t.getAttribute('aria-controls'))});
+    function show(i,focus){
+      tb.forEach(function(t,j){var on=i===j;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;pn[j].hidden=!on});
+      if(focus)tb[i].focus();
+      if(onShow)onShow(i);
+    }
+    tb.forEach(function(t,i){
+      t.addEventListener('click',function(){show(i)});
+      t.addEventListener('keydown',function(e){
+        if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();show((i+1)%tb.length,true)}
+        if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();show((i-1+tb.length)%tb.length,true)}
+      });
+    });
+    show(0);
+  }
+
+  /* QR pattern */
+  function drawQR(svg){
+    var s=402, out='<rect x="-1" y="-1" width="23" height="23" fill="#fff"/>';
+    function rnd(){s=(s*9301+49297)%233280;return s/233280}
+    function finder(x,y){return '<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#3e0613"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#3e0613"/>'}
+    for(var y=0;y<21;y++)for(var x=0;x<21;x++){
+      if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;
+      if(rnd()>0.52)out+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#3e0613"/>';
+    }
+    svg.innerHTML=out+finder(0,0)+finder(14,0)+finder(0,14);
+  }
+  $$('.qr').forEach(drawQR);
+  tabs($('#qrBox'));
+
+  /* offline demo */
+  var off=false, netBusy=false, net=$('#net'), netT=$('#netT'), netS=$('#netS'), netBtn=$('#netBtn');
+  netBtn.addEventListener('click',function(){
+    if(netBusy)return;
+    if(!off){
+      off=true; net.classList.add('off');
+      netT.textContent='Network drop'; netS.textContent='Grading data is held on the hub’s edge server. Nothing is lost.';
+      netBtn.textContent='Restore the network';
+    }else{
+      netBusy=true; netT.textContent='Syncing…'; netS.textContent='Queued records are moving to the cloud.';
+      setTimeout(function(){
+        off=false; netBusy=false; net.classList.remove('off');
+        netT.textContent='Online'; netS.textContent='All queued records synced. No data lost.';
+        netBtn.textContent='Simulate a network drop';
+      },reduce?0:1000);
+    }
+  });
+
+  /* lane routing demo */
+  var bn=401,nf=0,nd=0,laneF=$('#laneF'),laneD=$('#laneD');
+  function updLane(){
+    var t=nf+nd;
+    $('#cF').textContent=nf;$('#cD').textContent=nd;
+    $('#pF').textContent=t?Math.round(nf/t*100)+'%':'–';
+    $('#pD').textContent=t?Math.round(nd/t*100)+'%':'–';
+  }
+  var laneTimers=[];
+  $('#send10').addEventListener('click',function(){
+    for(var i=0;i<10;i++){(function(i){
+      laneTimers.push(setTimeout(function(){
+        bn++; var deep=Math.random()<0.2, c=document.createElement('span');
+        c.className='bchip'; c.textContent='#'+bn;
+        (deep?laneD:laneF).appendChild(c); if(deep)nd++;else nf++; updLane();
+      },reduce?0:i*200));
+    })(i)}
+  });
+  $('#laneReset').addEventListener('click',function(){
+    laneTimers.forEach(clearTimeout);laneTimers=[];
+    laneF.innerHTML='';laneD.innerHTML='';bn=401;nf=0;nd=0;updLane();
+  });
+  updLane();
+
+  /* spike demo */
+  var spikeSteps=$$('#spikeList li'), spikeTimers=[];
+  $('#spikeBtn').addEventListener('click',function(){
+    spikeTimers.forEach(clearTimeout);spikeTimers=[];
+    spikeSteps.forEach(function(s){s.classList.remove('on')});
+    spikeSteps.forEach(function(s,i){spikeTimers.push(setTimeout(function(){s.classList.add('on')},reduce?0:(i+1)*650))});
+  });
+
+  /* donut builder */
+  function donut(svg,data,onHover){
+    var R=70,C=2*Math.PI*R,off=0,circles=[];
+    svg.innerHTML='';
+    data.forEach(function(d,i){
+      var len=d.value/100*C, gap=data.length>1?2:0;
+      var c=document.createElementNS(NS,'circle');
+      c.setAttribute('cx',100);c.setAttribute('cy',100);c.setAttribute('r',R);
+      c.setAttribute('fill','none');c.setAttribute('stroke',d.color);c.setAttribute('stroke-width',30);
+      c.setAttribute('stroke-dasharray',(len-gap)+' '+(C-len+gap));
+      c.setAttribute('stroke-dashoffset',-off);
+      c.setAttribute('transform','rotate(-90 100 100)');
+      if(onHover){
+        c.setAttribute('tabindex','0');
+        c.addEventListener('mouseenter',function(){onHover(i)});
+        c.addEventListener('focus',function(){onHover(i)});
+        c.addEventListener('mouseleave',function(){onHover(-1)});
+        c.addEventListener('blur',function(){onHover(-1)});
+      }
+      var t=document.createElementNS(NS,'title');t.textContent=d.label;c.appendChild(t);
+      svg.appendChild(c);circles.push(c);off+=len;
+    });
+    return circles;
+  }
+
+  /* CapEx chart */
+  var cap=[
+    {label:'Solar Cold Room: ₹3,80,000–4,20,000',name:'Solar Cold Room',range:'₹3.8–4.2 L',value:54.79,color:'#3e0613'},
+    {label:'Grading Dock: ₹1,80,000–2,20,000',name:'Grading Dock',range:'₹1.8–2.2 L',value:27.4,color:'#7a0c1e'},
+    {label:'Software Stack: ₹70,000–90,000',name:'Software Stack',range:'₹70,000–90,000',value:10.96,color:'#b04558'},
+    {label:'Cold Transit & IoT: ₹45,000–55,000',name:'Cold Transit & IoT',range:'₹45,000–55,000',value:6.85,color:'#dfa5ae'}
+  ];
+  var capRows=$$('#fp0 tbody tr[data-i]'), capCircles;
+  function capHi(i){
+    capCircles.forEach(function(c,j){c.style.opacity=(i<0||i===j)?1:.3});
+    capRows.forEach(function(r,j){r.classList.toggle('hl',i===j)});
+    if(i<0){$('#cxBig').textContent='₹6.75–7.85 L';$('#cxSub').textContent='Total CapEx'}
+    else{$('#cxBig').textContent=cap[i].range;$('#cxSub').textContent=cap[i].name+' · '+cap[i].value.toFixed(1)+'%'}
+  }
+  capCircles=donut($('#cxSvg'),cap,capHi);
+  capRows.forEach(function(r,i){
+    r.addEventListener('mouseenter',function(){capHi(i)});r.addEventListener('focus',function(){capHi(i)});
+    r.addEventListener('mouseleave',function(){capHi(-1)});r.addEventListener('blur',function(){capHi(-1)});
+  });
+
+  /* Survey chart */
+  donut($('#svSvg'),[
+    {label:'No access: 18 of 20 farmers (90%)',value:90,color:'#7a0c1e'},
+    {label:'Has access: 2 of 20 farmers (10%)',value:10,color:'#e8c5cb'}
+  ]);
+
+  /* financial tabs (animate OpEx bars when shown) */
+  var fills=$$('.fill');
+  tabs($('#finTabs').parentNode,function(i){
+    if(i===1&&!reduce){
+      fills.forEach(function(f){f.style.transition='none';f.style.width='0'});
+      void document.body.offsetWidth;
+      fills.forEach(function(f){f.style.transition='';f.style.width=f.getAttribute('data-w')+'%'});
+    }
+  });
+
+  /* revenue calculator */
+  var ids=['cTn','cPr','cCr','cFe','cOp'], el={};
+  ids.forEach(function(k){el[k]=document.getElementById(k)});
+  function calc(){
+    var t=+el.cTn.value,p=+el.cPr.value,c=+el.cCr.value,f=+el.cFe.value,o=+el.cOp.value;
+    var com=t*1000*p*0.02*30, gf=c*f*30, rev=com+gf, net=rev-o;
+    $('#oTn').textContent=t.toFixed(1)+' MT';
+    $('#oPr').textContent='₹'+p+'/kg';
+    $('#oCr').textContent=c+' crates';
+    $('#oFe').textContent='₹'+f.toFixed(1);
+    $('#oOp').textContent=inr(o);
+    $('#rCom').textContent=inr(com);$('#rGf').textContent=inr(gf);$('#rRev').textContent=inr(rev);$('#rOp').textContent=inr(o);
+    var v=$('#verdict');
+    v.classList.toggle('short',net<0);
+    $('#vLab').textContent=net>=0?'Monthly surplus':'Monthly shortfall';
+    $('#vNet').textContent=inr(Math.abs(net));
+    var mx=Math.max(rev,o,1);
+    $('#bRev').style.width=(rev/mx*100)+'%';$('#bOp').style.width=(o/mx*100)+'%';
+    var pb=$('#payback');
+    if(net<=0){pb.textContent='At this volume the hub does not cover its operating costs, so the ₹7.3 L build cost (CapEx midpoint) is not recovered.'}
+    else{
+      var m=730000/net;
+      pb.textContent=m>120
+        ?'Recovering the ₹7.3 L build cost (CapEx midpoint) from this surplus would take more than 10 years. The 60-day figure is operating break-even, not payback.'
+        :'Recovering the ₹7.3 L build cost (CapEx midpoint) from this surplus would take about '+Math.round(m)+' months. The 60-day figure is operating break-even, not payback.';
+    }
+  }
+  ids.forEach(function(k){el[k].addEventListener('input',calc)});
+  calc();
+})();
+</script>
+
+</body></html>

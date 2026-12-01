@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Mini-Hub — V1 Pilot Operations App (QR + Grading + Escrow)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --maroon-900:#3e0613;--maroon-800:#5c0a1c;--maroon-700:#7a0c1e;--maroon-200:#e8c5cb;
+  --tint:#f9f0f2;--ink:#2a0a10;--muted:#6b4a51;--line:#e9d6da;--ok:#15693c;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fcf9fa;color:var(--ink);font:15px/1.55 var(--font-body)}
+header{background:var(--maroon-900);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.brand{font:700 1.1rem var(--font-display);text-decoration:none;color:#fff}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+nav a{color:rgba(255,255,255,.82);text-decoration:none;font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent}
+nav a:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+nav a.active{background:#fff;color:var(--maroon-800);font-weight:700}
+
+.wrap{max-width:1160px;margin:0 auto;padding:28px 18px 60px}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.15}
+.top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.status-bar{display:flex;gap:10px;align-items:center;background:var(--tint);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:.84rem;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.dot.off{background:#b04558}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 .9rem var(--font-body);cursor:pointer;color:var(--muted)}
+.tab.on{background:var(--maroon-700);border-color:var(--maroon-700);color:#fff}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card.tint{background:var(--tint)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:.83rem;font-weight:700;margin-bottom:4px}
+.field input,.field select{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);font:500 .92rem var(--font-body);background:#fff}
+.btn{padding:10px 18px;border-radius:999px;border:0;background:var(--maroon-700);color:#fff;font:700 .9rem var(--font-body);cursor:pointer}
+.btn:hover{background:var(--maroon-800)}
+.btn.sec{background:#fff;color:var(--maroon-700);border:1px solid var(--maroon-700)}
+
+.batch-list{display:grid;gap:10px}
+.bitem{border:1px solid var(--line);border-radius:12px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700;background:var(--tint);color:var(--maroon-700)}
+.pill.deep{background:var(--maroon-700);color:#fff}
+.pill.paid{background:#e3f6eb;color:var(--ok)}
+.qr-box{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.lock-note{font-size:.82rem;color:var(--muted);background:var(--tint);border-left:3px solid var(--maroon-700);padding:8px 12px;border-radius:0 8px 8px 0;margin-bottom:14px}
+
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Solar Mini-Hub</a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="3d-model.html">3D Model</a>
+    <a href="business-model.html">Business Model</a>
+    <a class="active" href="mvp-app.html">Hub Intake</a>
+    <a href="bidding-escrow.html">Bidding &amp; Escrow</a>
+    <a href="pitch-deck.html">Pitch Deck</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="top-row">
+    <div>
+      <p style="font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--maroon-700);margin:0 0 6px">Minimum Viable Product · Offline-First</p>
+      <h1>V1 Hub Operations Console</h1>
+    </div>
+    <div class="status-bar">
+      <span class="dot" id="netDot"></span>
+      <span id="netLabel">Edge Sync: Online (0 queued)</span>
+      <button class="btn sec" style="padding:4px 10px;font-size:.78rem" id="toggleNet" type="button">Toggle Offline</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="t1">1. Intake &amp; QR Anonymization</button>
+    <button class="tab" data-tab="t2">2. Blind Dual-Lane Grading</button>
+    <button class="tab" data-tab="t3">3. Auction, Escrow &amp; Transit</button>
+  </div>
+
+  <!-- TAB 1: INTAKE -->
+  <div id="t1" class="grid">
+    <div class="card tint">
+      <h2 style="font-size:1.2rem;margin-bottom:10px">Register Intake &amp; Strip Identity</h2>
+      <div class="lock-note">Farmer PII is stored in the encrypted Intake Vault only. Grading &amp; Buyer screens never receive name or village.</div>
+      <div class="field"><label>Farmer Name (Intake Vault Only)</label><input id="fName" value="Harpreet Singh"></div>
+      <div class="field"><label>Village / FPO</label><input id="fVillage" value="Kharar Cluster · Plot 14"></div>
+      <div class="field"><label>Crop</label>
+        <select id="fCrop">
+          <option>Tomato (Hybrid)</option>
+          <option>Green Chilli</option>
+          <option>Capsicum</option>
+          <option>Alphonso Mango</option>
+        </select>
+      </div>
+      <div class="field"><label>Crates (25 kg each)</label><input id="fCrates" type="number" min="1" max="80" value="12"></div>
+      <button class="btn" id="btnIntake" type="button">Clip QR Tag &amp; Queue for Grading</button>
+      <div id="qrPreview"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:1.15rem;margin-bottom:12px">Active Hub Batches (Local Edge DB)</h2>
+      <div class="batch-list" id="intakeList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BLIND GRADING -->
+  <div id="t2" class="grid" hidden>
+    <div class="card tint">
+      <h2 style="font-size:1.2rem;margin-bottom:10px">Operator Blind Grading Station</h2>
+      <div class="lock-note">Notice: Operator sees only Batch ID &amp; Crop. 20% of lots are randomly locked to Deep-Scan (Ultrasound / Cut-Test).</div>
+      <div class="field"><label>Select Pending Batch ID</label><select id="gBatch"></select></div>
+      <div class="field"><label>Brix / Moisture Reading (%)</label><input id="gBrix" type="number" step="0.1" value="6.4"></div>
+      <div class="field"><label>Assigned Grade</label>
+        <select id="gGrade">
+          <option value="A">Grade A — Export / Quick-Commerce (100% base price)</option>
+          <option value="B">Grade B — Mandi / HoReCa (85% base price)</option>
+          <option value="C">Grade C — Processing / Pulp (65% base price)</option>
+        </select>
+      </div>
+      <div class="field"><label>48-Hour Sample Vault Seal ID</label><input id="gVault" value="SV-48H-01"></div>
+      <button class="btn" id="btnGrade" type="button">Save Blind Grade &amp; Move to Cold Room</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:1.15rem;margin-bottom:12px">Blind Queue (Farmer Identity Hidden)</h2>
+      <div class="batch-list" id="gradeList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AUCTION & ESCROW -->
+  <div id="t3" class="grid" hidden>
+    <div class="card tint">
+      <h2 style="font-size:1.2rem;margin-bottom:10px">Buyer Auction &amp; Split-Settlement Escrow</h2>
+      <div class="field"><label>Select Cold-Room Graded Batch</label><select id="aBatch"></select></div>
+      <div class="field"><label>Buyer Bid Price (₹ / kg)</label><input id="aPrice" type="number" min="10" max="200" value="48"></div>
+      <div class="field"><label>IoT Smart Lock ID (Cold Transit)</label><input id="aLock" value="BT-LOCK-09"></div>
+      <button class="btn" id="btnSettle" type="button">Accept Bid &amp; Release 100% Farmer Payout</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:1.15rem;margin-bottom:12px">Settled Trades &amp; Transit Ledger</h2>
+      <div class="batch-list" id="settleList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var KEY='solar_mini_hub_pilot_v1';
+  var offline=false, queued=0;
+
+  var state=JSON.parse(localStorage.getItem(KEY)||'null')||{
+    nextId:403,
+    batches:[
+      {id:401,farmer:'Ramesh Patel',village:'Sonipat',crop:'Tomato (Hybrid)',crates:16,lane:'Fast (LED+NIR)',status:'Graded',grade:'A',brix:6.2,vault:'SV-48H-401',synced:true},
+      {id:402,farmer:'Sukhbir Kaur',village:'Kharar',crop:'Green Chilli',crates:10,lane:'Deep-Scan (20%)',status:'Pending Grade',grade:'—',brix:null,vault:'',synced:true}
+    ]
+  };
+  function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+      t.classList.add('on');
+      ['t1','t2','t3'].forEach(function(id){$(id).hidden=(id!==t.dataset.tab)});
+    });
+  });
+
+  $('toggleNet').addEventListener('click',function(){
+    offline=!offline;
+    if(!offline){
+      state.batches.forEach(function(b){b.synced=true});
+      queued=0; save(); render();
+    }
+    updateNetUI();
+  });
+
+  function updateNetUI(){
+    $('netDot').classList.toggle('off',offline);
+    $('netLabel').textContent=offline?'Offline Mode — Saved to Edge ('+queued+' queued)':'Edge Sync: Online ('+queued+' queued)';
+  }
+
+  function makeQRsvg(seed){
+    var s=seed, out='<svg width="64" height="64" viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>';
+    function rnd(){s=(s*9301+49297)%233280;return s/233280}
+    for(var y=0;y<21;y++)for(var x=0;x<21;x++){
+      if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;
+      if(rnd()>0.5)out+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#3e0613"/>';
+    }
+    out+='<rect x="0" y="0" width="7" height="7" fill="#3e0613"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3" fill="#3e0613"/>';
+    out+='<rect x="14" y="0" width="7" height="7" fill="#3e0613"/><rect x="15" y="1" width="5" height="5" fill="#fff"/><rect x="16" y="2" width="3" height="3" fill="#3e0613"/>';
+    out+='<rect x="0" y="14" width="7" height="7" fill="#3e0613"/><rect x="1" y="15" width="5" height="5" fill="#fff"/><rect x="2" y="16" width="3" height="3" fill="#3e0613"/>';
+    return out+'</svg>';
+  }
+
+  $('btnIntake').addEventListener('click',function(){
+    var id=state.nextId++;
+    var isDeep=Math.random()<0.2;
+    var b={
+      id:id,
+      farmer:$('fName').value||'Anonymous',
+      village:$('fVillage').value||'Cluster A',
+      crop:$('fCrop').value,
+      crates:+$('fCrates').value||10,
+      lane:isDeep?'Deep-Scan (20%)':'Fast (LED+NIR)',
+      status:'Pending Grade',
+      grade:'—',brix:null,vault:'',
+      synced:!offline
+    };
+    if(offline)queued++;
+    state.batches.unshift(b);
+    save(); render(); updateNetUI();
+    $('qrPreview').innerHTML='<div class="qr-box">'+makeQRsvg(id)+'<div><strong>Batch #'+id+' Clipped</strong><br><span style="font-size:.82rem;color:var(--muted)">Routed to: '+b.lane+' · Identity hidden from grader</span></div></div>';
+  });
+
+  $('btnGrade').addEventListener('click',function(){
+    var id=+$('gBatch').value;
+    var b=state.batches.find(function(x){return x.id===id});
+    if(!b)return;
+    b.brix=+$('gBrix').value;
+    b.grade=$('gGrade').value;
+    b.vault=$('gVault').value||('SV-48H-'+id);
+    b.status='Graded';
+    b.synced=!offline;
+    if(offline)queued++;
+    save(); render(); updateNetUI();
+  });
+
+  $('btnSettle').addEventListener('click',function(){
+    var id=+$('aBatch').value;
+    var b=state.batches.find(function(x){return x.id===id});
+    if(!b)return;
+    var price=+$('aPrice').value||40;
+    var kg=b.crates*25;
+    b.gross=kg*price;
+    b.comm=Math.round(b.gross*0.03);
+    b.ins=Math.round(b.gross*0.02);
+    b.lock=$('aLock').value;
+    b.status='Settled & In Transit';
+    b.synced=!offline;
+    if(offline)queued++;
+    save(); render(); updateNetUI();
+  });
+
+  function render(){
+    $('intakeList').innerHTML=state.batches.map(function(b){
+      return '<div class="bitem"><div><strong>Batch #'+b.id+'</strong> · '+b.crop+' ('+(b.crates*25)+' kg)<br><small style="color:var(--muted)">Vault PII: '+b.farmer+' ('+b.village+')</small></div><span class="pill '+(b.lane.indexOf('Deep')>-1?'deep':'')+'">'+b.status+'</span></div>';
+    }).join('');
+
+    var pending=state.batches.filter(function(b){return b.status==='Pending Grade'});
+    $('gBatch').innerHTML=pending.length?pending.map(function(b){return '<option value="'+b.id+'">Batch #'+b.id+' — '+b.crop+' ('+b.lane+')</option>'}).join(''):'<option value="">No pending batches</option>';
+
+    $('gradeList').innerHTML=state.batches.map(function(b){
+      return '<div class="bitem"><div><strong>Batch #'+b.id+'</strong> · '+b.crop+' · '+b.crates+' crates<br><small style="color:var(--muted)">Lane: '+b.lane+' · Grade: '+b.grade+(b.vault?' · Sample: '+b.vault:'')+'</small></div><span class="pill">Identity Hidden</span></div>';
+    }).join('');
+
+    var graded=state.batches.filter(function(b){return b.status==='Graded'});
+    $('aBatch').innerHTML=graded.length?graded.map(function(b){return '<option value="'+b.id+'">Batch #'+b.id+' — Grade '+b.grade+' ('+(b.crates*25)+' kg)</option>'}).join(''):'<option value="">No graded lots ready</option>';
+
+    var settled=state.batches.filter(function(b){return b.status==='Settled & In Transit'});
+    $('settleList').innerHTML=settled.length?settled.map(function(b){
+      return '<div class="bitem"><div><strong>Batch #'+b.id+'</strong> · Farmer Payout: <strong>₹'+b.gross.toLocaleString('en-IN')+'</strong><br><small style="color:var(--muted)">3% Hub Fee: ₹'+b.comm+' · 2% Transit Ins: ₹'+b.ins+' · Lock: '+b.lock+'</small></div><span class="pill paid">100% Paid</span></div>';
+    }).join(''):'<p style="color:var(--muted);font-size:.9rem">Accept a buyer bid on a graded batch to test split escrow payout.</p>';
+  }
+
+  render(); updateNetUI();
+})();
+</script>
+</body>
+</html>

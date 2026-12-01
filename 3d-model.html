@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Mini-Hub — Interactive 3D Engineering Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --maroon-900:#3e0613;
+  --maroon-800:#5c0a1c;
+  --maroon-700:#7a0c1e;
+  --maroon-400:#c4707e;
+  --maroon-200:#e8c5cb;
+  --tint:#f9f0f2;
+  --ink:#2a0a10;
+  --muted:#6b4a51;
+  --line:#e9d6da;
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font-body);color:var(--ink);background:#f5ecef}
+#app{display:grid;grid-template-columns:1fr 360px;grid-template-rows:auto 1fr;height:100vh}
+header{grid-column:1/-1;background:var(--maroon-900);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:9px 18px;min-height:58px;flex-wrap:wrap;gap:10px;border-bottom:1px solid rgba(255,255,255,.12);z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.08rem var(--font-display);text-decoration:none;color:#fff}
+.badge{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:3px 10px;border-radius:999px}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 .84rem var(--font-body);cursor:pointer;text-decoration:none;transition:background .15s}
+.hbtn:hover{background:rgba(255,255,255,.14)}
+.hbtn.primary{background:#fff;color:var(--maroon-800);border-color:#fff}
+.hbtn.primary:hover{background:var(--maroon-200)}
+.hbtn.active{background:var(--maroon-600,#9a2236);border-color:#fff}
+
+#viewport{position:relative;overflow:hidden;background:radial-gradient(circle at 55% 35%,#fdf9fa 0%,#efe1e4 100%)}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+
+.hud-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px;flex-wrap:wrap}
+.cam-bar{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);padding:6px;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(62,6,19,.08)}
+.cbtn{border:0;background:transparent;color:var(--ink);font:600 .8rem var(--font-body);padding:6px 11px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+.cbtn:hover{background:var(--tint)}
+.cbtn.on{background:var(--maroon-700);color:#fff}
+
+.live-pill{pointer-events:auto;background:rgba(62,6,19,.92);color:#fff;padding:8px 14px;border-radius:12px;font-size:.82rem;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(62,6,19,.18)}
+.pulse{width:9px;height:9px;border-radius:50%;background:#5be38c;box-shadow:0 0 0 4px rgba(91,227,140,.25);flex:none}
+.live-pill strong{font-weight:700}
+
+.hud-bottom{position:absolute;bottom:14px;left:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hint-chip{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.76rem;color:var(--muted);backdrop-filter:blur(6px)}
+
+aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;z-index:10}
+.side-scroll{overflow-y:auto;padding:18px;flex:1}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--maroon-700);margin:0 0 6px}
+h1{font:800 1.32rem/1.18 var(--font-display);margin:0 0 8px}
+.sub{font-size:.88rem;color:var(--muted);margin:0 0 16px;line-height:1.45}
+
+.layer-nav{display:grid;gap:6px;margin-bottom:16px}
+.lbtn{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.lbtn:hover{background:var(--tint)}
+.lbtn.on{background:var(--maroon-700);border-color:var(--maroon-700);color:#fff}
+.lbtn .num{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--maroon-700);display:grid;place-items:center;font:800 .78rem var(--font-display)}
+.lbtn.on .num{background:#fff;color:var(--maroon-700)}
+.lbtn b{font-size:.86rem;display:block}
+.lbtn small{font-size:.74rem;opacity:.8}
+
+.detail-card{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.detail-card h2{font:700 1.05rem var(--font-display);margin:0 0 6px}
+.detail-card p{font-size:.86rem;color:var(--muted);margin:0 0 10px;line-height:1.5}
+.spec-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.82rem}
+.spec-list li{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--maroon-200);padding-top:6px}
+.spec-list span{color:var(--muted)}
+.spec-list strong{color:var(--ink);text-align:right}
+
+.stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.sbox small{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.sbox b{font:800 1rem var(--font-display);color:var(--maroon-700)}
+
+.legend{border-top:1px solid var(--line);padding:12px 18px;background:#fcf7f8;font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+#fallbackMsg{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:#fdf7f8;z-index:30}
+#fallbackMsg .box{max-width:460px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+
+@media (max-width:960px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 54vh 1fr;height:auto;min-height:100vh}
+  html,body{overflow:auto;height:auto}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <a class="brand" href="index.html">Solar Mini-Hub</a>
+      <span class="badge">3D Engineering Model</span>
+    </div>
+    <div class="head-actions">
+      <button class="hbtn" id="btnExplode" type="button">Cutaway / Explode</button>
+      <button class="hbtn active" id="btnFlow" type="button">Flow Sim: On</button>
+      <button class="hbtn" id="btnSolar" type="button">Solar Day/Dusk</button>
+      <button class="hbtn primary" id="btnObj" type="button">Export .OBJ</button>
+      <a class="hbtn" href="index.html">Pitch Page</a>
+    </div>
+  </header>
+
+  <main id="viewport">
+    <div class="hud-top">
+      <div class="cam-bar" role="toolbar" aria-label="Camera views">
+        <button class="cbtn on" data-cam="overview">Overview</button>
+        <button class="cbtn" data-cam="intake">1. Intake &amp; QR</button>
+        <button class="cbtn" data-cam="grading">2. Dual-Lane AI</button>
+        <button class="cbtn" data-cam="coldroom">3. Cold Room</button>
+        <button class="cbtn" data-cam="solar">Solar &amp; Battery</button>
+        <button class="cbtn" data-cam="transit">5. Cold Transit</button>
+      </div>
+      <div class="live-pill" id="simReadout">
+        <span class="pulse"></span>
+        <span>Batch <strong id="simBatch">#402</strong> · <span id="simStage">Intake &amp; QR Clip</span></span>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <span class="hint-chip">Drag to orbit · Right-drag to pan · Scroll to zoom · Click any module to inspect</span>
+    </div>
+
+    <div id="fallbackMsg">
+      <div class="box">
+        <h2>3D Renderer Offline</h2>
+        <p style="color:var(--muted);font-size:.92rem;margin:8px 0 0">Three.js could not load from CDN. Connect to the internet and reload to render the interactive 3D scene and export .OBJ geometry.</p>
+      </div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="side-scroll">
+      <p class="eyebrow">Physical footprint · 9.6m × 6.8m</p>
+      <h1>5-Layer Hub Architecture</h1>
+      <p class="sub">Click any subsystem in the 3D scene or select a layer below to inspect dimensions, CapEx allocation, and pilot specs.</p>
+
+      <div class="stats-mini">
+        <div class="sbox"><small>Target CapEx</small><b>₹6.75–7.85 L</b></div>
+        <div class="sbox"><small>Cold Capacity</small><b>3 MT + 48h Vault</b></div>
+      </div>
+
+      <div class="layer-nav" id="layerNav">
+        <button class="lbtn on" data-part="intake"><span class="num">1</span><span><b>Intake &amp; QR Anonymizer</b><small>Dry-air blower + QR clips</small></span><span>→</span></button>
+        <button class="lbtn" data-part="grading"><span class="num">2</span><span><b>Dual-Lane AI Grading</b><small>80% LED/NIR · 20% Ultrasound</small></span><span>→</span></button>
+        <button class="lbtn" data-part="coldroom"><span class="num">3</span><span><b>3-MT Cold Room &amp; Vault</b><small>PUF chamber + 48h dispute vault</small></span><span>→</span></button>
+        <button class="lbtn" data-part="solar"><span class="num">⚡</span><span><b>Solar PV &amp; LiFePO4 Bank</b><small>Off-grid power &amp; condenser skid</small></span><span>→</span></button>
+        <button class="lbtn" data-part="transit"><span class="num">4–5</span><span><b>Escrow &amp; Cold Transit</b><small>PCM blankets + IoT lock truck</small></span><span>→</span></button>
+      </div>
+
+      <div class="detail-card" id="detailCard"></div>
+    </div>
+    <div class="legend">
+      <span>Fast Lane: <strong id="cntFast">0</strong></span>
+      <span>Deep Scan (20%): <strong id="cntDeep">0</strong></span>
+      <span>Total: <strong id="cntTotal">0</strong></span>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+(function(){
+  if(typeof THREE==='undefined'){
+    document.getElementById('fallbackMsg').style.display='grid';
+    return;
+  }
+
+  var PART_INFO={
+    intake:{
+      title:'Layer 1: Intake & QR Anonymization Bay',
+      desc:'Farmers drop crates onto the intake table. A dry-air blower clears field dust, and a reusable plastic QR clip (e.g. #402) replaces the farmer identity before grading.',
+      specs:[
+        ['Module Footprint','2.4m × 3.2m covered bay'],
+        ['Dry-Air Blower','1.5 HP axial + dust tray'],
+        ['Edge Terminal','Offline-first Raspberry Pi / NUC'],
+        ['Anti-Bribery Mechanism','Zero farmer PII on grading screen']
+      ]
+    },
+    grading:{
+      title:'Layer 2: Dual-Lane AI Grading Dock',
+      desc:'A motorized diverter routes 80% of crates through the LED+NIR fast lane (<60s) and randomly routes 20% through the ultrasound deep-scan array to detect internal rot.',
+      specs:[
+        ['Grading Dock CapEx','₹1,80,000 – ₹2,20,000'],
+        ['Fast Lane (80%)','LED lightbox + NIR spectroscopy'],
+        ['Deep Lane (20%)','4-probe ultrasound gantry'],
+        ['Throughput','~60 crates/hr (2–4 MT/day)']
+      ]
+    },
+    coldroom:{
+      title:'Layer 3: 3-MT Solar Cold Room & Sample Vault',
+      desc:'Insulated 100mm PUF panel chamber keeps graded produce chilled for up to 24h before buyer clearance. Houses a locked 48-hour sealed sample vault for dispute resolution.',
+      specs:[
+        ['Cold Room + Solar CapEx','₹3,80,000 – ₹4,20,000'],
+        ['Chamber Size','3.0m × 3.2m × 2.6m (3 MT)'],
+        ['Sample Vault','500g sealed batch proof · 48h'],
+        ['Turn-Over Policy','24-hour buyer clearance rule']
+      ]
+    },
+    solar:{
+      title:'Solar PV Array, Battery & Condenser Skid',
+      desc:'Rooftop monocrystalline solar panels feed a 48V LiFePO4 battery bank and thermal backup, eliminating rural grid dependency and monthly electricity bills.',
+      specs:[
+        ['Solar Array','10 panels (~3.5–4.0 kWp)'],
+        ['Energy Storage','48V LiFePO4 bank + MPPT'],
+        ['Cooling Unit','DC inverter compressor skid'],
+        ['Grid Dependence','0% (off-grid capable)']
+      ]
+    },
+    transit:{
+      title:'Layers 4 & 5: Instant Escrow & Smart Cold Transit',
+      desc:'Once auction bids close, escrow settles 100% instantly to the farmer. Crates load with reusable PCM thermal blankets and Bluetooth IoT smart locks into the buyer vehicle.',
+      specs:[
+        ['Software & Transit CapEx','₹1,15,000 – ₹1,45,000 combined'],
+        ['IoT Smart Lock','Temp + GPS + door log every 60s'],
+        ['Auto-Insurance','2% transit fee protects buyer'],
+        ['Farmer Protection','Payout 100% unconditional']
+      ]
+    }
+  };
+
+  var viewport=document.getElementById('viewport');
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xf4eaed);
+  scene.fog=new THREE.Fog(0xf4eaed,22,46);
+
+  var camera=new THREE.PerspectiveCamera(42,viewport.clientWidth/viewport.clientHeight,0.1,100);
+  var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(viewport.clientWidth,viewport.clientHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  viewport.appendChild(renderer.domElement);
+
+  /* Lights */
+  var hemi=new THREE.HemisphereLight(0xfff8f9,0xbfa6ac,0.85);
+  scene.add(hemi);
+  var sun=new THREE.DirectionalLight(0xfff3e0,1.25);
+  sun.position.set(10,15,9);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-11; sun.shadow.camera.right=11;
+  sun.shadow.camera.top=11; sun.shadow.camera.bottom=-11;
+  sun.shadow.camera.near=1; sun.shadow.camera.far=36;
+  scene.add(sun);
+
+  var fillLight=new THREE.DirectionalLight(0xe8c5cb,0.38);
+  fillLight.position.set(-9,6,-8);
+  scene.add(fillLight);
+
+  /* Materials */
+  var mConcrete=new THREE.MeshStandardMaterial({color:0xd8cfd2,roughness:0.9});
+  var mApron=new THREE.MeshStandardMaterial({color:0xb8aeb1,roughness:0.95});
+  var mGround=new THREE.MeshStandardMaterial({color:0xeae0e2,roughness:1});
+  var mMaroon=new THREE.MeshStandardMaterial({color:0x7a0c1e,roughness:0.42,metalness:0.15});
+  var mMaroonDark=new THREE.MeshStandardMaterial({color:0x3e0613,roughness:0.5,metalness:0.2});
+  var mSteel=new THREE.MeshStandardMaterial({color:0x8c969e,roughness:0.35,metalness:0.75});
+  var mSteelDark=new THREE.MeshStandardMaterial({color:0x3c434a,roughness:0.45,metalness:0.6});
+  var mPUF=new THREE.MeshStandardMaterial({color:0xf4eef0,roughness:0.45,metalness:0.06});
+  var mPUFCut=new THREE.MeshStandardMaterial({color:0xe8dfe2,roughness:0.55,metalness:0.04,transparent:true,opacity:1});
+  var mSolar=new THREE.MeshStandardMaterial({color:0x132442,roughness:0.22,metalness:0.55});
+  var mGlass=new THREE.MeshStandardMaterial({color:0xaee2ff,roughness:0.1,metalness:0.1,transparent:true,opacity:0.45});
+  var mGlowLED=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffeedd,emissiveIntensity:1.1});
+  var mGlowBlue=new THREE.MeshStandardMaterial({color:0x58c4ff,emissive:0x1ea7ff,emissiveIntensity:0.9});
+  var mGlowGreen=new THREE.MeshStandardMaterial({color:0x5be38c,emissive:0x27c964,emissiveIntensity:0.9});
+  var mCrate=new THREE.MeshStandardMaterial({color:0x9a2236,roughness:0.6});
+  var mProduce=new THREE.MeshStandardMaterial({color:0xd97228,roughness:0.75});
+  var mPCM=new THREE.MeshStandardMaterial({color:0x5ca4d6,roughness:0.45});
+  var mTire=new THREE.MeshStandardMaterial({color:0x22252a,roughness:0.85});
+
+  var hubGroup=new THREE.Group();
+  hubGroup.name='SolarMiniHub';
+  scene.add(hubGroup);
+
+  var partGroups={
+    intake:new THREE.Group(),
+    grading:new THREE.Group(),
+    coldroom:new THREE.Group(),
+    solar:new THREE.Group(),
+    transit:new THREE.Group()
+  };
+  Object.keys(partGroups).forEach(function(k){
+    partGroups[k].name='Layer_'+k;
+    hubGroup.add(partGroups[k]);
+  });
+
+  function box(w,h,d,mat,x,y,z,parent,partKey){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);
+    m.castShadow=true;
+    m.receiveShadow=true;
+    if(partKey)m.userData.partKey=partKey;
+    (parent||hubGroup).add(m);
+    return m;
+  }
+  function cyl(rt,rb,h,seg,mat,x,y,z,parent,partKey){
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);
+    m.position.set(x,y,z);
+    m.castShadow=true;
+    m.receiveShadow=true;
+    if(partKey)m.userData.partKey=partKey;
+    (parent||hubGroup).add(m);
+    return m;
+  }
+
+  /* Ground & Concrete Plinth */
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),mGround);
+  ground.rotation.x=-Math.PI/2;
+  ground.receiveShadow=true;
+  scene.add(ground);
+
+  var grid=new THREE.GridHelper(36,36,0xc4707e,0xe4d2d6);
+  grid.position.y=0.005;
+  scene.add(grid);
+
+  box(9.6,0.18,6.8,mConcrete,-0.2,0.09,0,hubGroup);
+  box(4.8,0.12,4.4,mApron,6.6,0.06,1.1,hubGroup); // truck apron
+
+  /* =========================================================
+     LAYER 1: INTAKE & QR ANONYMIZATION BAY (West: x=-4.5 to -2.1)
+     ========================================================= */
+  var gIn=partGroups.intake;
+  // Intake platform & conveyor roller bed
+  box(2.2,0.72,1.1,mSteelDark,-3.5,0.54,0.65,gIn,'intake');
+  for(var i=0;i<7;i++){
+    cyl(0.04,0.04,0.95,10,mSteel,-4.4+i*0.3,0.93,0.65,gIn,'intake').rotation.x=Math.PI/2;
+  }
+  // Dry-Air Blower Arch
+  box(0.18,1.2,0.18,mMaroon,-3.4,1.5,0.12,gIn,'intake');
+  box(0.18,1.2,0.18,mMaroon,-3.4,1.5,1.18,gIn,'intake');
+  box(0.55,0.28,1.28,mMaroon,-3.4,2.1,0.65,gIn,'intake');
+  cyl(0.18,0.18,0.15,16,mSteel,-3.4,2.28,0.65,gIn,'intake'); // blower turbine
+  // QR Clip Rack & Edge Server Kiosk
+  box(0.58,1.45,0.52,mMaroonDark,-2.7,0.9,2.15,gIn,'intake');
+  var screenMesh=box(0.42,0.34,0.04,mGlowBlue,-2.7,1.35,1.88,gIn,'intake');
+  screenMesh.rotation.x=-0.2;
+  box(0.45,0.18,0.32,mPUF,-3.5,0.95,2.1,gIn,'intake'); // QR clip tray
+  // Canopy pillars & translucent roof over intake
+  [[-4.6,-0.5],[-4.6,2.5],[-2.3,2.5]].forEach(function(p){
+    cyl(0.06,0.06,2.7,10,mSteelDark,p[0],1.53,p[1],gIn,'intake');
+  });
+  var intakeRoof=box(2.7,0.08,3.4,mSteel,-3.45,2.92,1.0,gIn,'intake');
+
+  /* =========================================================
+     LAYER 2: DUAL-LANE AI GRADING DOCK (x=-2.2 to +1.1)
+     ========================================================= */
+  var gGr=partGroups.grading;
+  // Diverter Y-junction table
+  box(0.75,0.72,1.75,mSteelDark,-2.05,0.54,0.05,gGr,'grading');
+  // Fast Lane (80%, z = +0.65)
+  box(2.7,0.72,0.75,mSteelDark,-0.35,0.54,0.65,gGr,'grading');
+  for(var j=0;j<9;j++){
+    cyl(0.035,0.035,0.64,10,mSteel,-1.5+j*0.29,0.92,0.65,gGr,'grading').rotation.x=Math.PI/2;
+  }
+  // LED Lightbox + NIR Scanner Hood
+  box(1.15,0.78,0.84,mMaroon,-0.35,1.3,0.65,gGr,'grading');
+  box(0.95,0.06,0.65,mGlowLED,-0.35,1.62,0.65,gGr,'grading');
+  cyl(0.07,0.07,0.4,12,mSteelDark,-0.35,1.88,0.65,gGr,'grading'); // NIR camera mast
+  box(0.24,0.16,0.24,mSteel,-0.35,2.08,0.65,gGr,'grading');
+
+  // Deep-Scan Lane (20%, z = -0.75)
+  box(2.7,0.72,0.75,mSteelDark,-0.35,0.54,-0.75,gGr,'grading');
+  for(var k=0;k<9;k++){
+    cyl(0.035,0.035,0.64,10,mSteel,-1.5+k*0.29,0.92,-0.75,gGr,'grading').rotation.x=Math.PI/2;
+  }
+  // Ultrasound Probe Array Gantry
+  box(0.14,0.92,0.14,mMaroonDark,-0.35,1.36,-1.1,gGr,'grading');
+  box(0.14,0.92,0.14,mMaroonDark,-0.35,1.36,-0.4,gGr,'grading');
+  box(0.9,0.2,0.86,mSteel,-0.35,1.82,-0.75,gGr,'grading');
+  [-0.55,-0.35,-0.15].forEach(function(px){
+    cyl(0.04,0.025,0.34,10,mGlowBlue,px,1.58,-0.75,gGr,'grading');
+  });
+
+  /* =========================================================
+     LAYER 3: 3-MT SOLAR COLD ROOM & 48H SAMPLE VAULT (x=+1.1 to +4.1, z=-2.5 to +0.7)
+     ========================================================= */
+  var gCR=partGroups.coldroom;
+  var crRoofGroup=new THREE.Group();
+  crRoofGroup.name='ColdRoomRoof';
+  gCR.add(crRoofGroup);
+
+  // Floor & Back/Right/Left PUF walls
+  box(3.1,0.1,3.2,mSteelDark,2.6,0.23,-0.9,gCR,'coldroom');
+  box(3.1,2.55,0.12,mPUF,2.6,1.5,-2.44,gCR,'coldroom'); // back wall
+  box(0.12,2.55,3.2,mPUF,4.09,1.5,-0.9,gCR,'coldroom'); // right wall
+  box(0.12,2.55,1.5,mPUF,1.11,1.5,-1.75,gCR,'coldroom'); // left partial wall
+  // Left intake pass-through doorway frame
+  box(0.14,0.75,1.7,mMaroonDark,1.11,2.4,-0.15,gCR,'coldroom');
+
+  // Front cutaway wall (fades/slides in exploded mode)
+  var crFrontWall=box(3.1,2.55,0.12,mPUFCut,2.6,1.5,0.64,gCR,'coldroom');
+  // Insulated Cold Room Door on front face
+  var crDoor=box(0.95,2.05,0.16,mMaroon,2.0,1.25,0.66,gCR,'coldroom');
+  box(0.08,0.36,0.08,mSteel,2.36,1.25,0.76,gCR,'coldroom');
+
+  // Interior: Evaporator ceiling unit
+  box(1.3,0.38,0.48,mSteel,2.6,2.42,-2.05,gCR,'coldroom');
+  cyl(0.14,0.14,0.08,16,mGlowBlue,2.25,2.42,-1.8,gCR,'coldroom').rotation.x=Math.PI/2;
+  cyl(0.14,0.14,0.08,16,mGlowBlue,2.95,2.42,-1.8,gCR,'coldroom').rotation.x=Math.PI/2;
+
+  // Interior: Storage Rack + Crates (3-MT capacity representation)
+  for(var r=0;r<3;r++){
+    box(1.2,0.05,0.75,mSteel,3.25,0.55+r*0.65,-1.75,gCR,'coldroom');
+    for(var c=0;c<2;c++){
+      box(0.45,0.28,0.42,mCrate,2.95+c*0.58,0.72+r*0.65,-1.75,gCR,'coldroom');
+    }
+  }
+  // Interior: 48-Hour Sealed Sample Vault Cabinet
+  box(0.75,1.45,0.62,mMaroonDark,3.55,0.96,-0.15,gCR,'coldroom');
+  box(0.62,1.15,0.06,mGlass,3.55,1.02,0.16,gCR,'coldroom');
+  for(var s=0;s<3;s++){
+    cyl(0.08,0.08,0.16,12,mProduce,3.38+s*0.17,0.75+s*0.26,-0.15,gCR,'coldroom');
+  }
+
+  // Cold Room Roof (part of crRoofGroup so it lifts during Explode)
+  box(3.25,0.14,3.35,mPUF,2.6,2.84,-0.9,crRoofGroup,'coldroom');
+
+  /* =========================================================
+     SOLAR PV ARRAY, BATTERY BANK & CONDENSER SKID
+     ========================================================= */
+  var gSol=partGroups.solar;
+  var solarRoofRack=new THREE.Group();
+  solarRoofRack.name='SolarRoofRack';
+  gSol.add(solarRoofRack);
+
+  // Racking struts over Cold Room + Grading Bay
+  [1.3,3.9].forEach(function(sx){
+    [ -2.2, 0.4 ].forEach(function(sz){
+      cyl(0.04,0.04,0.45,8,mSteelDark,sx,3.1,sz,solarRoofRack,'solar');
+    });
+  });
+  // 10 Solar Panels (2 rows x 5 columns tilted south)
+  for(var row=0;row<2;row++){
+    for(var col=0;col<5;col++){
+      var pGroup=new THREE.Group();
+      pGroup.position.set(0.35+col*0.92,3.42+row*0.18,0.15-row*1.25);
+      pGroup.rotation.x=0.26;
+      box(0.86,0.05,1.12,mSteel,0,0,0,pGroup,'solar');
+      box(0.80,0.06,1.06,mSolar,0,0.01,0,pGroup,'solar');
+      solarRoofRack.add(pGroup);
+    }
+  }
+  // Condenser Skid + Battery/Inverter Bank behind Cold Room (z = -2.95)
+  box(1.15,0.9,0.58,mSteel,1.95,0.63,-2.95,gSol,'solar');
+  cyl(0.28,0.28,0.1,18,mSteelDark,1.95,0.68,-3.22,gSol,'solar').rotation.x=Math.PI/2;
+  // LiFePO4 Battery Cabinet + MPPT Inverter
+  box(1.05,1.25,0.56,mMaroonDark,3.35,0.8,-2.95,gSol,'solar');
+  box(0.22,0.1,0.04,mGlowGreen,3.35,1.2,-3.24,gSol,'solar');
+
+  /* =========================================================
+     LAYERS 4 & 5: ESCROW TERMINAL, PCM STAGING & COLD TRANSIT
+     ========================================================= */
+  var gTr=partGroups.transit;
+  // Outbound Dispatch Platform & Escrow Pillar
+  box(2.3,0.55,1.2,mSteelDark,2.3,0.45,1.75,gTr,'transit');
+  box(0.44,1.25,0.44,mMaroon,1.45,0.8,2.6,gTr,'transit');
+  box(0.32,0.24,0.04,mGlowGreen,1.45,1.18,2.83,gTr,'transit');
+  // PCM Thermal Blanket Crates staged on dock
+  box(0.55,0.34,0.48,mPCM,2.15,0.9,1.75,gTr,'transit');
+  box(0.55,0.34,0.48,mPCM,2.78,0.9,1.75,gTr,'transit');
+
+  // Insulated Mini-Truck parked at dispatch apron (x = 5.6 to 8.4, z = 1.35)
+  var truck=new THREE.Group();
+  truck.position.set(6.4,0.12,1.35);
+  gTr.add(truck);
+  // Chassis
+  box(3.4,0.18,1.45,mSteelDark,0,0.36,0,truck,'transit');
+  // Cab (facing +X)
+  box(1.1,1.15,1.42,mMaroon,1.15,1.02,0,truck,'transit');
+  box(0.45,0.5,1.28,mGlass,1.5,1.18,0,truck,'transit'); // windshield
+  // Insulated Cargo Box with PCM lining
+  box(2.15,1.45,1.52,mPUF,-0.55,1.18,0,truck,'transit');
+  box(2.05,0.08,1.42,mPCM,-0.55,0.5,0,truck,'transit'); // PCM floor blanket
+  // Bluetooth IoT Smart Lock on rear cargo door
+  var iotLock=box(0.14,0.24,0.14,mGlowBlue,-1.65,1.05,0,truck,'transit');
+  // 4 Wheels
+  [[-0.95,-0.74],[-0.95,0.74],[1.1,-0.74],[1.1,0.74]].forEach(function(w){
+    var wh=cyl(0.34,0.34,0.24,18,mTire,w[0],0.34,w[1],truck,'transit');
+    wh.rotation.x=Math.PI/2;
+  });
+
+  /* =========================================================
+     ANIMATED CRATE FLOW SIMULATION (80% Fast / 20% Deep)
+     ========================================================= */
+  var crates=[];
+  var cntFast=0,cntDeep=0,cntTotal=0,nextBatch=402;
+  var flowActive=true;
+
+  function makeCrate(isDeep){
+    var g=new THREE.Group();
+    box(0.36,0.24,0.32,mCrate,0,0,0,g);
+    box(0.28,0.05,0.24,mProduce,0,0.13,0,g);
+    // QR clip badge on side
+    box(0.03,0.12,0.12,mPUF,0.19,0.04,0,g);
+    g.userData={t:0,deep:isDeep,batch:nextBatch++,counted:false};
+    hubGroup.add(g);
+    return g;
+  }
+
+  for(var init=0;init<3;init++){
+    var cr=makeCrate(init===1);
+    cr.userData.t=init*0.33;
+    crates.push(cr);
+  }
+
+  function evalCratePos(t,isDeep){
+    // t in [0,1]: Intake -> Grading -> Cold Room -> Dispatch
+    if(t<0.22){
+      var u=t/0.22;
+      return {x:-4.4+u*2.35,y:1.08,z:0.65,stage:'Intake & QR Clip'};
+    }else if(t<0.55){
+      var u=(t-0.22)/0.33;
+      var zTarget=isDeep?-0.75:0.65;
+      var zCur=u<0.15?(0.65+(zTarget-0.65)*(u/0.15)):zTarget;
+      return {x:-2.05+u*3.15,y:1.08,z:zCur,stage:isDeep?'Deep-Scan Ultrasound (20%)':'Fast LED + NIR Lane (80%)'};
+    }else if(t<0.80){
+      var u=(t-0.55)/0.25;
+      var zStart=isDeep?-0.75:0.65;
+      return {x:1.1+u*1.2,y:1.08-u*0.2,z:zStart+(0.4-zStart)*u,stage:'3-MT Solar Cold Storage'};
+    }else{
+      var u=(t-0.80)/0.20;
+      return {x:2.3+u*2.8,y:0.88,z:0.4+u*1.05,stage:'Escrow Settled → PCM Cold Transit'};
+    }
+  }
+
+  /* =========================================================
+     SPHERICAL ORBIT CONTROLS (SELF-CONTAINED)
+     ========================================================= */
+  var camState={
+    theta:0.74, phi:1.02, radius:16.4,
+    target:new THREE.Vector3(1.1,1.0,0.2),
+    goalTheta:0.74, goalPhi:1.02, goalRadius:16.4,
+    goalTarget:new THREE.Vector3(1.1,1.0,0.2)
+  };
+  var CAM_PRESETS={
+    overview:{theta:0.74,phi:1.02,radius:16.4,target:[1.1,1.0,0.2]},
+    intake:{theta:-0.9,phi:1.1,radius:6.4,target:[-3.2,1.2,1.1]},
+    grading:{theta:0.1,phi:0.98,radius:6.2,target:[-0.4,1.1,0.0]},
+    coldroom:{theta:0.55,phi:1.05,radius:7.4,target:[2.7,1.4,-0.8]},
+    solar:{theta:2.35,phi:0.95,radius:8.6,target:[2.2,2.2,-1.2]},
+    transit:{theta:0.42,phi:1.08,radius:7.6,target:[4.6,1.1,1.5]}
+  };
+
+  var dragging=false,panning=false,lastX=0,lastY=0,downX=0,downY=0;
+  var dom=renderer.domElement;
+  dom.addEventListener('contextmenu',function(e){e.preventDefault()});
+  dom.addEventListener('mousedown',function(e){
+    dragging=true; panning=(e.button===2||e.shiftKey);
+    lastX=downX=e.clientX; lastY=downY=e.clientY;
+  });
+  window.addEventListener('mousemove',function(e){
+    if(!dragging)return;
+    var dx=e.clientX-lastX, dy=e.clientY-lastY;
+    lastX=e.clientX; lastY=e.clientY;
+    if(panning){
+      var forward=new THREE.Vector3();
+      camera.getWorldDirection(forward); forward.y=0; forward.normalize();
+      var right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+      camState.goalTarget.addScaledVector(right,-dx*0.012);
+      camState.goalTarget.addScaledVector(forward,dy*0.012);
+    }else{
+      camState.goalTheta-=dx*0.007;
+      camState.goalPhi=Math.max(0.22,Math.min(1.48,camState.goalPhi-dy*0.007));
+    }
+  });
+  window.addEventListener('mouseup',function(e){
+    if(dragging && Math.hypot(e.clientX-downX,e.clientY-downY)<5){
+      pickPart(e);
+    }
+    dragging=false;
+  });
+  dom.addEventListener('wheel',function(e){
+    e.preventDefault();
+    camState.goalRadius=Math.max(4.2,Math.min(26,camState.goalRadius+e.deltaY*0.008));
+  },{passive:false});
+
+  /* Touch orbit */
+  var touchDist=0;
+  dom.addEventListener('touchstart',function(e){
+    if(e.touches.length===1){dragging=true;panning=false;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}
+    else if(e.touches.length===2){dragging=false;touchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
+  },{passive:true});
+  dom.addEventListener('touchmove',function(e){
+    if(e.touches.length===1 && dragging){
+      var dx=e.touches[0].clientX-lastX, dy=e.touches[0].clientY-lastY;
+      lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
+      camState.goalTheta-=dx*0.008;
+      camState.goalPhi=Math.max(0.22,Math.min(1.48,camState.goalPhi-dy*0.008));
+    }else if(e.touches.length===2){
+      var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      camState.goalRadius=Math.max(4.2,Math.min(26,camState.goalRadius-(d-touchDist)*0.02));
+      touchDist=d;
+    }
+  },{passive:true});
+  dom.addEventListener('touchend',function(){dragging=false});
+
+  /* Raycaster selection */
+  var ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+  function pickPart(e){
+    var rect=dom.getBoundingClientRect();
+    ptr.x=((e.clientX-rect.left)/rect.width)*2-1;
+    ptr.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    ray.setFromCamera(ptr,camera);
+    var hits=ray.intersectObjects(hubGroup.children,true);
+    for(var i=0;i<hits.length;i++){
+      var pk=hits[i].object.userData.partKey;
+      if(pk){selectPart(pk);break;}
+    }
+  }
+
+  function selectPart(key){
+    var info=PART_INFO[key];
+    if(!info)return;
+    var html='<h2>'+info.title+'</h2><p>'+info.desc+'</p><ul class="spec-list">';
+    info.specs.forEach(function(sp){
+      html+='<li><span>'+sp[0]+'</span><strong>'+sp[1]+'</strong></li>';
+    });
+    html+='</ul>';
+    document.getElementById('detailCard').innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll('#layerNav .lbtn'),function(b){
+      b.classList.toggle('on',b.getAttribute('data-part')===key);
+    });
+  }
+  selectPart('intake');
+
+  Array.prototype.forEach.call(document.querySelectorAll('#layerNav .lbtn'),function(b){
+    b.addEventListener('click',function(){
+      var pk=b.getAttribute('data-part');
+      selectPart(pk);
+      var pr=CAM_PRESETS[pk];
+      if(pr){
+        camState.goalTheta=pr.theta; camState.goalPhi=pr.phi; camState.goalRadius=pr.radius;
+        camState.goalTarget.set(pr.target[0],pr.target[1],pr.target[2]);
+      }
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.cbtn'),function(b){
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.cbtn'),function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      var k=b.getAttribute('data-cam'), pr=CAM_PRESETS[k];
+      if(pr){
+        camState.goalTheta=pr.theta; camState.goalPhi=pr.phi; camState.goalRadius=pr.radius;
+        camState.goalTarget.set(pr.target[0],pr.target[1],pr.target[2]);
+      }
+      if(PART_INFO[k])selectPart(k);
+    });
+  });
+
+  /* Cutaway / Explode */
+  var exploded=false;
+  document.getElementById('btnExplode').addEventListener('click',function(){
+    exploded=!exploded;
+    this.classList.toggle('active',exploded);
+  });
+
+  /* Flow toggle */
+  document.getElementById('btnFlow').addEventListener('click',function(){
+    flowActive=!flowActive;
+    this.classList.toggle('active',flowActive);
+    this.textContent=flowActive?'Flow Sim: On':'Flow Sim: Off';
+  });
+
+  /* Solar Day / Dusk lighting toggle */
+  var dusk=false;
+  document.getElementById('btnSolar').addEventListener('click',function(){
+    dusk=!dusk;
+    this.classList.toggle('active',dusk);
+    if(dusk){
+      scene.background.setHex(0x280d14);
+      scene.fog.color.setHex(0x280d14);
+      sun.intensity=0.45; hemi.intensity=0.35;
+    }else{
+      scene.background.setHex(0xf4eaed);
+      scene.fog.color.setHex(0xf4eaed);
+      sun.intensity=1.25; hemi.intensity=0.85;
+    }
+  });
+
+  /* Export .OBJ */
+  document.getElementById('btnObj').addEventListener('click',function(){
+    hubGroup.updateMatrixWorld(true);
+    var out='# Solar Mini-Hub 3D Model (.OBJ)\n';
+    var vOffset=1;
+    var v=new THREE.Vector3();
+    hubGroup.traverse(function(obj){
+      if(!obj.isMesh||!obj.geometry)return;
+      var geo=obj.geometry.index?obj.geometry.toNonIndexed():obj.geometry;
+      var pos=geo.attributes.position;
+      if(!pos)return;
+      out+='o '+(obj.name||obj.userData.partKey||'Part')+'\n';
+      for(var i=0;i<pos.count;i++){
+        v.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld);
+        out+='v '+v.x.toFixed(4)+' '+v.y.toFixed(4)+' '+v.z.toFixed(4)+'\n';
+      }
+      for(var f=0;f<pos.count;f+=3){
+        out+='f '+(vOffset+f)+' '+(vOffset+f+1)+' '+(vOffset+f+2)+'\n';
+      }
+      vOffset+=pos.count;
+    });
+    var blob=new Blob([out],{type:'text/plain'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='solar-mini-hub-3d.obj';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* Resize */
+  window.addEventListener('resize',function(){
+    camera.aspect=viewport.clientWidth/viewport.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(viewport.clientWidth,viewport.clientHeight);
+  });
+
+  /* Render Loop */
+  var clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    var dt=Math.min(clock.getDelta(),0.05);
+    var elapsed=clock.elapsedTime;
+
+    /* Smooth camera interpolation */
+    camState.theta+=(camState.goalTheta-camState.theta)*0.12;
+    camState.phi+=(camState.goalPhi-camState.phi)*0.12;
+    camState.radius+=(camState.goalRadius-camState.radius)*0.12;
+    camState.target.lerp(camState.goalTarget,0.12);
+
+    camera.position.set(
+      camState.target.x+camState.radius*Math.sin(camState.phi)*Math.sin(camState.theta),
+      camState.target.y+camState.radius*Math.cos(camState.phi),
+      camState.target.z+camState.radius*Math.sin(camState.phi)*Math.cos(camState.theta)
+    );
+    camera.lookAt(camState.target);
+
+    /* Explode / Cutaway animation */
+    var targetRoofY=exploded?1.7:0;
+    crRoofGroup.position.y+=(targetRoofY-crRoofGroup.position.y)*0.1;
+    solarRoofRack.position.y+=( (exploded?2.35:0)-solarRoofRack.position.y )*0.1;
+    intakeRoof.position.y+=( (exploded?4.1:2.92)-intakeRoof.position.y )*0.1;
+    var targetOpacity=exploded?0.12:1.0;
+    mPUFCut.opacity+=(targetOpacity-mPUFCut.opacity)*0.12;
+    mPUFCut.depthWrite=!exploded;
+    crDoor.position.x+=( (exploded?0.85:2.0)-crDoor.position.x )*0.1;
+
+    /* IoT lock beacon pulse */
+    mGlowBlue.emissiveIntensity=0.65+0.45*Math.sin(elapsed*4.2);
+
+    /* Flow simulation */
+    if(flowActive){
+      for(var i=0;i<crates.length;i++){
+        var cr=crates[i];
+        cr.userData.t+=dt*0.09;
+        if(cr.userData.t>1){
+          cr.userData.t-=1;
+          cr.userData.deep=Math.random()<0.2;
+          cr.userData.batch=nextBatch++;
+          cr.userData.counted=false;
+        }
+        var p=evalCratePos(cr.userData.t,cr.userData.deep);
+        cr.position.set(p.x,p.y,p.z);
+        if(!cr.userData.counted && cr.userData.t>0.26){
+          cr.userData.counted=true;
+          cntTotal++;
+          if(cr.userData.deep)cntDeep++; else cntFast++;
+          document.getElementById('cntFast').textContent=cntFast;
+          document.getElementById('cntDeep').textContent=cntDeep;
+          document.getElementById('cntTotal').textContent=cntTotal;
+        }
+        if(i===0){
+          document.getElementById('simBatch').textContent='#'+cr.userData.batch;
+          document.getElementById('simStage').textContent=p.stage;
+        }
+      }
+    }
+
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

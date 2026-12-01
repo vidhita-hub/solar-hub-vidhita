@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Solar Mini-Hub — Live Bidding &amp; Nodal Escrow Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="escrow-app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand" href="index.html">Solar Mini-Hub</a>
+        <span class="brand-tag">Auction &amp; Escrow App</span>
+      </div>
+      <nav class="suite-nav" aria-label="Solar Mini-Hub Pages">
+        <a href="index.html">Overview</a>
+        <a href="3d-model.html">3D Model</a>
+        <a href="business-model.html">Business Model</a>
+        <a href="mvp-app.html">Hub Intake</a>
+        <a class="active" href="bidding-escrow.html">Bidding &amp; Escrow</a>
+        <a href="pitch-deck.html">Pitch Deck</a>
+      </nav>
+      <div class="header-tools">
+        <button class="net-pill" id="netToggle" type="button" title="Toggle offline edge-server mode">
+          <span class="dot"></span>
+          <span id="netText">Edge Sync: Online</span>
+        </button>
+        <button class="btn-reset" id="btnResetDemo" type="button">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Top Escrow & Hub KPIs -->
+    <section class="kpi-strip" aria-label="Escrow and Auction Summary">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Escrow Vault Locked (TVL)</div>
+        <div class="kpi-val num" id="kpiLocked">₹0</div>
+        <div class="kpi-sub" id="kpiLockedSub">0 active lots with locked bids</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Instant Farmer Payouts (100%)</div>
+        <div class="kpi-val num" id="kpiPaid">₹0</div>
+        <div class="kpi-sub" id="kpiPaidSub">0 settled lots · 0s hold period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hub Revenue (2% Comm + Grading)</div>
+        <div class="kpi-val num" id="kpiHubRev">₹0</div>
+        <div class="kpi-sub" id="kpiHubRevSub">₹8/crate grading + 2% auction fee</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Transit Insurance Pool (2%)</div>
+        <div class="kpi-val num" id="kpiInsPool">₹0</div>
+        <div class="kpi-sub" id="kpiInsSub">Auto-refunds buyer if temp &gt; 6.0°C</div>
+      </div>
+    </section>
+
+    <!-- Role Switcher -->
+    <section class="role-bar" aria-label="Role and Account Switcher">
+      <div class="role-tabs" role="tablist">
+        <button class="role-tab active" role="tab" aria-selected="true" data-role="buyer">
+          Buyer Auction Floor <span class="count-badge" id="badgeOpen">0</span>
+        </button>
+        <button class="role-tab" role="tab" aria-selected="false" data-role="farmer">
+          Farmer QR Portal <span class="count-badge" id="badgeFarmer">0</span>
+        </button>
+        <button class="role-tab" role="tab" aria-selected="false" data-role="ledger">
+          Escrow Nodal Ledger <span class="count-badge" id="badgeLedger">0</span>
+        </button>
+        <button class="role-tab" role="tab" aria-selected="false" data-role="transit">
+          Cold Transit &amp; Disputes <span class="count-badge" id="badgeTransit">0</span>
+        </button>
+      </div>
+      <div class="actor-controls" id="actorControls"></div>
+    </section>
+
+    <!-- VIEW 1: BUYER AUCTION FLOOR -->
+    <section id="view-buyer" class="panel-view">
+      <div class="buyer-layout">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h1 class="card-title">Cold-Room Live Auction Floor</h1>
+                <p class="card-sub">All lots are QR-anonymized (farmer identity hidden) and verified by Dual-Lane AI Grading + 48h Sample Vault.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnSimMarket" type="button">Simulate Competing Bid</button>
+            </div>
+            <div class="filter-bar">
+              <input id="filterSearch" type="search" placeholder="Search Batch # or crop..." aria-label="Search batches">
+              <select id="filterGrade" aria-label="Filter by grade">
+                <option value="ALL">All Grades</option>
+                <option value="A">Grade A (Export / Q-Com)</option>
+                <option value="B">Grade B (Mandi / HoReCa)</option>
+                <option value="C">Grade C (Processing)</option>
+              </select>
+              <select id="filterSort" aria-label="Sort batches">
+                <option value="urgent">Ending Soonest (24h Rule)</option>
+                <option value="highest">Highest Bid</option>
+                <option value="weight">Largest Lot (kg)</option>
+              </select>
+            </div>
+            <div class="lot-grid" id="auctionList"></div>
+          </div>
+        </div>
+
+        <!-- Sticky Escrow Bid Ticket -->
+        <aside class="ticket-sticky">
+          <div class="wallet-box" id="buyerWalletBox"></div>
+          <div class="card" id="bidTicketCard"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: FARMER QR PORTAL -->
+    <section id="view-farmer" class="panel-view" hidden>
+      <div class="two-col">
+        <div style="display:grid;gap:18px">
+          <div class="card tint">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">1. Intake Vault &amp; QR Anonymization</h2>
+                <p class="card-sub">Register produce at hub gate. PII stays locked in Intake Vault; graders &amp; buyers only see Batch ID.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inCrop">Crop Variety</label>
+              <select id="inCrop">
+                <option value="Tomato (Hybrid)" data-base="38">Tomato (Hybrid) · Reserve ₹38/kg</option>
+                <option value="Capsicum (Green)" data-base="52">Capsicum (Green) · Reserve ₹52/kg</option>
+                <option value="Green Chilli (G4)" data-base="60">Green Chilli (G4) · Reserve ₹60/kg</option>
+                <option value="Alphonso Mango" data-base="95">Alphonso Mango · Reserve ₹95/kg</option>
+                <option value="Okra (Bhindi)" data-base="44">Okra (Bhindi) · Reserve ₹44/kg</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inCrates">Number of Crates (25 kg / crate)</label>
+              <input id="inCrates" type="number" min="2" max="80" value="14">
+            </div>
+            <button class="btn btn-primary" id="btnRegisterBatch" type="button" style="width:100%">
+              Clip Reusable QR Tag &amp; Queue for Blind Grading
+            </button>
+            <div id="intakeQrOut"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">2. Blind Grading Dock (Operator View)</h2>
+                <p class="card-sub">Operator sees only Batch ID &amp; Crop. 20% of lots auto-route to Deep-Scan Ultrasound.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="grBatch">Pending Batch</label>
+              <select id="grBatch"></select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="field">
+                <label for="grBrix">Brix / Sugar (%)</label>
+                <input id="grBrix" type="number" step="0.1" value="6.5">
+              </div>
+              <div class="field">
+                <label for="grMoist">Moisture (%)</label>
+                <input id="grMoist" type="number" step="0.1" value="90.8">
+              </div>
+            </div>
+            <div class="field">
+              <label for="grGrade">AI + Operator Grade</label>
+              <select id="grGrade">
+                <option value="A">Grade A — Export / Quick-Commerce</option>
+                <option value="B">Grade B — Mandi / HoReCa</option>
+                <option value="C">Grade C — Processing / Pulp</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="btnApproveGrade" type="button" style="width:100%">
+              Seal 48h Sample &amp; List on Live Auction
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="farmerBatchesTitle">Farmer QR Audit &amp; Instant Payouts</h2>
+              <p class="card-sub">Scan or view your Batch QR to inspect bids locked in escrow and accept instant 100% UPI payout.</p>
+            </div>
+          </div>
+          <div class="lot-grid" id="farmerBatchList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ESCROW NODAL LEDGER -->
+    <section id="view-ledger" class="panel-view" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Regulated Nodal Escrow &amp; Split-Settlement Ledger</h2>
+            <p class="card-sub">Double-entry audit log: funds lock on bid, auto-unlock if outbid, and split-settle atomically on bid acceptance.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="ledgerFilter" class="actor-select" aria-label="Filter ledger events">
+              <option value="ALL">All Transactions</option>
+              <option value="ESCROW_LOCK">Escrow Locks (Bids)</option>
+              <option value="OUTBID_UNLOCK">Outbid Auto-Unlocks</option>
+              <option value="FARMER_INSTANT_PAYOUT">100% Farmer Payouts</option>
+              <option value="HUB_FEE_SETTLEMENT">Hub Commission &amp; Fees</option>
+              <option value="INSURANCE_AUTO_REFUND">Insurance Auto-Refunds</option>
+              <option value="WALLET_TOPUP">Buyer Wallet Top-Ups</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="btnExportCsv" type="button">Export CSV Ledger</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event Type</th>
+                <th>Batch</th>
+                <th>From → To</th>
+                <th>Amount (₹)</th>
+                <th>Tx Hash / UTR</th>
+                <th>Audit Note</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: COLD TRANSIT & DISPUTES -->
+    <section id="view-transit" class="panel-view" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Layer 5: Cold Transit IoT Locks &amp; Auto-Insurance</h2>
+            <p class="card-sub">PCM thermal blankets + Bluetooth locks track temperature every 60s. Any breach &gt; 6.0°C triggers automatic buyer refund while keeping farmer payout 100% untouched.</p>
+          </div>
+        </div>
+        <div class="transit-grid" id="transitList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: WALLET TOP-UP -->
+  <div class="modal-backdrop" id="topupModal" hidden role="dialog" aria-modal="true" aria-labelledby="topupTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="topupTitle" class="card-title">Add Funds to Buyer Nodal Escrow Wallet</h2>
+        <button class="modal-close" id="closeTopup" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="card-sub" style="margin-bottom:14px">Funds deposited into the bank nodal escrow account are available immediately for binding auction bids.</p>
+      <div class="field">
+        <label for="topupBuyerName">Buyer Account</label>
+        <input id="topupBuyerName" type="text" readonly>
+      </div>
+      <div class="field">
+        <label for="topupAmount">Deposit Amount (₹)</label>
+        <input id="topupAmount" type="number" min="5000" step="5000" value="50000">
+        <div class="quick-bids">
+          <button class="qbid" type="button" data-topup="25000">+₹25,000</button>
+          <button class="qbid" type="button" data-topup="50000">+₹50,000</button>
+          <button class="qbid" type="button" data-topup="100000">+₹1,00,000</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="topupMethod">Settlement Rail</label>
+        <select id="topupMethod">
+          <option>UPI Collect (Instant Nodal Credit)</option>
+          <option>RTGS / NEFT Virtual Account (VAN)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+        <button class="btn btn-secondary" id="cancelTopup" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirmTopup" type="button">Confirm Nodal Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QR AUDIT & ESCROW RECEIPT -->
+  <div class="modal-backdrop" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="modal-card" id="receiptContent"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="escrow-app.js"></script>
+</body>
+</html>
